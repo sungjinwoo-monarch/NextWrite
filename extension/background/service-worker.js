@@ -18,13 +18,35 @@ import {
   ERROR_CODES,
 } from '../shared/constants.js';
 import {
+  CONTENT_SCRIPT_ALLOWED_MESSAGE_TYPES,
   MESSAGE_TYPES,
   SENDER_SCOPES,
   validateMessage,
   validateSender,
 } from '../shared/messages.js';
 import { getSettings } from '../shared/storage.js';
+import {
+  createCommandHandler,
+  createContextMenuClickHandler,
+  createContextMenuRegistrar,
+  createInlineTrigger,
+} from './browser-integration.js';
 import { transformText } from './openrouter-client.js';
+
+const CONTENT_ALLOWED_SET = new Set(CONTENT_SCRIPT_ALLOWED_MESSAGE_TYPES);
+
+/**
+ * Derive an isolation key for request ownership so one tab's content script
+ * cannot cancel requests initiated by another tab or the popup.
+ * @param {chrome.runtime.MessageSender} sender
+ * @returns {string}
+ */
+function getSenderOwnerKey(sender) {
+  if (sender && sender.tab && typeof sender.tab.id === 'number') {
+    return `tab:${sender.tab.id}`;
+  }
+  return 'extension';
+}
 
 /**
  * Create a testable runtime message handler for the service worker.
@@ -39,15 +61,16 @@ export function createMessageHandler(deps = {}) {
   const transformTextImpl = deps.transformTextImpl ?? transformText;
   const getSettingsImpl = deps.getSettingsImpl ?? getSettings;
 
-  /** @type {Map<string, AbortController>} */
+  /** @type {Map<string, { controller: AbortController, ownerKey: string }>} */
   const activeRequests = new Map();
 
   /**
    * Handle a validated runtime message asynchronously.
    * @param {Record<string, any>} message
+   * @param {string} ownerKey
    * @returns {Promise<Record<string, unknown>>}
    */
-  async function routeMessage(message) {
+  async function routeMessage(message, ownerKey) {
     if (message.type === MESSAGE_TYPES.GET_STATUS) {
       const settings = await getSettingsImpl();
       return {
@@ -60,12 +83,12 @@ export function createMessageHandler(deps = {}) {
     }
 
     if (message.type === MESSAGE_TYPES.CANCEL_REQUEST) {
-      const controller = activeRequests.get(message.requestId);
-      if (!controller) {
+      const entry = activeRequests.get(message.requestId);
+      if (!entry || entry.ownerKey !== ownerKey) {
         return { ok: true, cancelled: false };
       }
       activeRequests.delete(message.requestId);
-      controller.abort();
+      entry.controller.abort();
       return { ok: true, cancelled: true };
     }
 
@@ -82,7 +105,7 @@ export function createMessageHandler(deps = {}) {
 
       const controller = requestId ? new AbortController() : undefined;
       if (requestId && controller) {
-        activeRequests.set(requestId, controller);
+        activeRequests.set(requestId, { controller, ownerKey });
       }
 
       try {
@@ -91,7 +114,7 @@ export function createMessageHandler(deps = {}) {
           controller ? { signal: controller.signal } : undefined
         );
       } finally {
-        if (requestId && activeRequests.get(requestId) === controller) {
+        if (requestId && activeRequests.get(requestId)?.controller === controller) {
           activeRequests.delete(requestId);
         }
       }
@@ -110,8 +133,7 @@ export function createMessageHandler(deps = {}) {
    */
   return function handleRuntimeMessage(message, sender, sendResponse) {
     const extensionId = getExtensionId();
-    // Milestone 3 restricts all messages to extension pages only.
-    const senderCheck = validateSender(sender, extensionId, SENDER_SCOPES.EXTENSION_ONLY);
+    const senderCheck = validateSender(sender, extensionId, SENDER_SCOPES.EXTENSION_OR_CONTENT);
     if (!senderCheck.ok) {
       sendResponse(senderCheck);
       return false;
@@ -123,7 +145,19 @@ export function createMessageHandler(deps = {}) {
       return false;
     }
 
-    routeMessage(message)
+    // Content scripts are permitted ONLY for explicitly allowlisted types.
+    const requiredScope = CONTENT_ALLOWED_SET.has(message.type)
+      ? SENDER_SCOPES.EXTENSION_OR_CONTENT
+      : SENDER_SCOPES.EXTENSION_ONLY;
+    const scopeCheck = validateSender(sender, extensionId, requiredScope);
+    if (!scopeCheck.ok) {
+      sendResponse(scopeCheck);
+      return false;
+    }
+
+    const ownerKey = getSenderOwnerKey(sender);
+
+    routeMessage(message, ownerKey)
       .then((response) => {
         sendResponse(response);
       })
@@ -140,9 +174,34 @@ export function createMessageHandler(deps = {}) {
 }
 
 if (globalThis.chrome?.runtime) {
-  chrome.runtime.onInstalled.addListener((details) => {
-    console.info(`${APP_NAME} v${APP_VERSION} installed (${details.reason}).`);
+  const registerContextMenus = createContextMenuRegistrar(globalThis.chrome.contextMenus);
+  const inlineTrigger = createInlineTrigger({
+    scriptingApi: globalThis.chrome.scripting,
+    tabsApi: globalThis.chrome.tabs,
   });
 
+  chrome.runtime.onInstalled.addListener((details) => {
+    console.info(`${APP_NAME} v${APP_VERSION} installed (${details.reason}).`);
+    void registerContextMenus();
+  });
+
+  if (chrome.runtime.onStartup) {
+    chrome.runtime.onStartup.addListener(() => {
+      void registerContextMenus();
+    });
+  }
+
   chrome.runtime.onMessage.addListener(createMessageHandler());
+
+  if (chrome.contextMenus?.onClicked) {
+    chrome.contextMenus.onClicked.addListener(
+      createContextMenuClickHandler({ onTrigger: inlineTrigger })
+    );
+  }
+
+  if (chrome.commands?.onCommand) {
+    chrome.commands.onCommand.addListener(
+      createCommandHandler({ onTrigger: inlineTrigger })
+    );
+  }
 }

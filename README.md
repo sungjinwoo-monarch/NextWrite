@@ -2,21 +2,28 @@
 
 An open-source, privacy-first AI writing assistant for Chrome built by **NextLabs**.
 
-NextWrite is a lightweight Manifest V3 Chrome extension using plain HTML, CSS, and vanilla JavaScript with zero build step. Users bring their own OpenRouter API key and choose their own model—no hardcoded free models, no telemetry, no broad website access.
+NextWrite is a lightweight Manifest V3 Chrome extension using plain HTML, CSS, and vanilla JavaScript with zero build step and zero runtime dependencies. Users bring their own OpenRouter API key and choose their own model ID—no hardcoded free models, no telemetry, and no broad website access.
 
-> **Status:** Milestone 4 (Popup Writing Workflow). On-demand content-script interaction and inline page preview are planned for Milestone 5.
+> **Release candidate:** `v0.1.0` (Milestones 1–5 implemented and unit-tested). Live Chrome QA checklist is documented below.
 
-## Key Principles
+## Features
 
-- **Manifest V3, zero build:** Native ES modules in the service worker, popup, and options page; classic IIFE scripts planned for on-demand content scripts (no `web_accessible_resources`).
-- **Least-privilege access:** No `<all_urls>` host permission. Content scripts will be injected only after explicit user action via keyboard shortcut or context menu.
-- **Separated activation paths:** Toolbar popup activation (`action.default_popup`) is kept strictly separate from keyboard shortcut and context-menu injection.
-- **User-configured model & key:** Bring your own OpenRouter API key and specify any OpenRouter model ID. NextWrite does not depend on any hardcoded free model.
-- **Strict message validation:** Sender context, message schemas, and UTF-8/character request sizes are validated before processing.
-- **UI isolation disclaimer:** Closed Shadow DOM will be used solely for CSS/UI isolation—not as a security boundary against a compromised or malicious host page.
-- **Dark-first minimal UI:** Solid flat colors, crisp borders, zero gradients, and no unnecessary animations.
+- **Five writing actions:** Fix Grammar, Rewrite, Adjust Tone (`Professional`, `Casual`, `Friendly`, `Formal`, `Concise`), Shorten, and Expand.
+- **Standalone popup editor:** Input box with live `6,000`-character counter, action/tone controls, loading & cancel states, plain-text result panel, **Copy Result**, and **Replace Input**.
+- **Inline webpage assistant (on demand):** Invoke via right-click context menu on selected text or `Ctrl+Shift+Y` (`Command+Shift+Y` on macOS). Previews original vs. improved text inside a closed Shadow DOM overlay with **Accept**, **Copy**, **Retry**, and **Discard**.
+- **Safe editing:** Supports `<textarea>`, plain text `<input>` (`text`, `search`, `url`), and `contenteditable` with React/Vue-compatible `input`/`change` event dispatch and read-only Copy fallback. Never overwrites text automatically.
+- **Bring your own key & model:** Configure your OpenRouter API key, custom model ID, and default tone in Settings (`chrome.storage.local` only—never `chrome.storage.sync`).
+- **Dark-first minimal UI:** Flat colors, crisp borders, zero gradients, zero decorative animations.
 
-## Folder Structure
+## Key Engineering & Security Principles
+
+- **Least-privilege permissions:** `storage`, `activeTab`, `scripting`, `contextMenus`, and `https://openrouter.ai/*` only. No `<all_urls>`, no `tabs`, no `web_accessible_resources`.
+- **Separated activation paths:** Toolbar popup (`action.default_popup`) is independent from the `open-nextwrite-inline` keyboard shortcut and context-menu injection.
+- **Service-worker-only API gateway:** Content scripts and popup never read `chrome.storage.local` or call OpenRouter directly. Content scripts are permitted to send only `TRANSFORM_TEXT` and `CANCEL_REQUEST`.
+- **Sensitive-field exclusions:** Skips `type="password"`, `cc-*`, auth/OTP `autocomplete`, payment/credential `name`/`id` tokens, and `data-nextwrite-ignore` elements/ancestors.
+- **UI isolation disclaimer:** Closed Shadow DOM provides UI/CSS isolation only—not a security boundary against malicious host-page scripts.
+
+## Project Structure
 
 ```text
 NextWrite/
@@ -26,9 +33,14 @@ NextWrite/
 │   ├── manifest.json
 │   ├── assets/icons/       # 16, 32, 48, and 128 px PNG icons
 │   ├── background/
+│   │   ├── browser-integration.js
 │   │   ├── openrouter-client.js
 │   │   ├── prompt-builder.js
 │   │   └── service-worker.js
+│   ├── content/
+│   │   ├── content.js
+│   │   ├── dom-adapter.js
+│   │   └── overlay.js
 │   ├── options/
 │   │   ├── options.html
 │   │   ├── options.css
@@ -44,9 +56,15 @@ NextWrite/
 │       ├── storage.js
 │       └── theme.css
 ├── tests/
+│   ├── fixtures/
+│   │   └── qa-page.html    # Local manual QA fixture page
 │   └── unit/
+│       ├── browser-integration.test.js
+│       ├── dom-adapter.test.js
+│       ├── inline-integration.test.js
 │       ├── messages.test.js
 │       ├── openrouter-client.test.js
+│       ├── overlay.test.js
 │       ├── popup.test.js
 │       ├── prompt-builder.test.js
 │       └── settings.test.js
@@ -60,15 +78,23 @@ NextWrite/
 └── SECURITY.md
 ```
 
-## Loading Locally in Chrome
+## Installation (Load Unpacked in Chrome)
 
-1. Open `chrome://extensions` in Chrome.
-2. Enable **Developer mode** (top-right toggle).
-3. Click **Load unpacked**.
-4. Select the `extension/` folder inside this repository (`NextWrite/extension`).
-5. Click the NextWrite toolbar icon to open the Milestone 1 popup shell.
+1. Clone or download this repository.
+2. Open `chrome://extensions`.
+3. Enable **Developer mode** (top-right toggle).
+4. Click **Load unpacked**.
+5. Select the `extension/` folder (`NextWrite/extension`, not the repository root).
+6. Pin **NextWrite** from the toolbar extensions menu if desired.
 
-## Running Checks
+## Configuration (OpenRouter API Key & Model)
+
+1. Click the NextWrite toolbar icon → **Settings** (or `chrome://extensions` → **Details** → **Extension options**).
+2. Enter your OpenRouter API key. Stored keys are never pre-filled back into the input and remain strictly in `chrome.storage.local` (note: browser local storage is not strongly encrypted against local malware or unlocked OS profile access).
+3. Enter any valid OpenRouter **Model ID** (for example: `provider/model-name`). NextWrite does not hardcode a free model.
+4. Select your **Default tone** and click **Save Settings**.
+
+## Running Automated Checks
 
 Requires Node.js 20+ (no `npm install` needed):
 
@@ -76,20 +102,28 @@ Requires Node.js 20+ (no `npm install` needed):
 node --test tests/unit/*.test.js
 ```
 
-## Milestones
+To run the local QA page in Chrome:
 
-- [x] **Milestone 1:** Repository & extension skeleton, icons, shared modules, docs, and message validation tests
-- [x] **Milestone 2:** Options page (API key, configurable model ID, default tone, validation, and storage tests)
-- [x] **Milestone 3:** Background service worker, OpenRouter client, prompt builder, and malformed response tests
-- [x] **Milestone 4:** Popup UI for all five writing actions, cancellation, copy/replace, and controller tests
-- [ ] **Milestone 5:** On-demand content script, inline preview, sensitive-field tests, and separate shortcut/context-menu injection
-- [ ] **Milestone 6:** Polish, CI validation workflow, and public release prep
+```bash
+cd tests/fixtures
+python -m http.server 8080
+```
+
+Then open `http://localhost:8080/qa-page.html`.
+
+## Troubleshooting
+
+- **"Could not reach the background service worker" / "Receiving end does not exist":** Open `chrome://extensions` and click **Reload (↻)** on NextWrite (or Remove and Load unpacked `extension/` if an older worker registration is stuck). Check the **Errors** button on the card if present.
+- **`Ctrl+Shift+Y` does nothing:** Check `chrome://extensions/shortcuts`—another extension may already claim `Ctrl+Shift+Y`. Reassign it there if needed.
+- **Context menu or inline preview does not open:** Restricted browser pages (`chrome://`, `edge://`, `chrome-extension://`, Chrome Web Store) do not allow content-script injection; use the toolbar popup on those pages instead.
+- **"The original text changed":** The field content mutated between selection capture and clicking **Accept**. Click **Copy** and paste manually.
+- **HTTP 401 / 402 / 429 errors:** Verify your OpenRouter API key, account credits, or rate limit status on OpenRouter.
 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
-- [Privacy](PRIVACY.md)
-- [Security](SECURITY.md)
+- [Privacy Policy](PRIVACY.md)
+- [Security Policy](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
 

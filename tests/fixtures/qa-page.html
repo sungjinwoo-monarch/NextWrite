@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NextWrite Local QA Fixture (v0.1.0)</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0f0f11;
+        --surface: #18181b;
+        --border: #2a2a30;
+        --border-strong: #3f3f46;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px 16px 48px;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .container {
+        max-width: 820px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      header {
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 12px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 20px;
+      }
+
+      h2 {
+        margin: 0 0 8px;
+        font-size: 14px;
+      }
+
+      p {
+        margin: 4px 0 8px;
+        color: var(--muted);
+      }
+
+      .card {
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background-color: var(--surface);
+      }
+
+      label {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      input,
+      textarea,
+      .editable {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--border-strong);
+        border-radius: 6px;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13px;
+      }
+
+      textarea {
+        resize: vertical;
+      }
+
+      .editable {
+        min-height: 84px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      button {
+        padding: 6px 10px;
+        border: 1px solid var(--border-strong);
+        border-radius: 6px;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .log {
+        margin-top: 8px;
+        padding: 8px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background-color: var(--bg);
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 11px;
+        white-space: pre-wrap;
+      }
+
+      @media (max-width: 640px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <header>
+        <h1>NextWrite Local QA Fixture</h1>
+        <p>
+          Serve locally (for example: <code>python -m http.server 8080</code> inside
+          <code>tests/fixtures</code>) and open <code>http://localhost:8080/qa-page.html</code>.
+          Never use real credentials or personal information on this page.
+        </p>
+      </header>
+
+      <section class="card">
+        <h2>1. Standard Textarea</h2>
+        <label for="qa-textarea">Draft message (supported)</label>
+        <textarea id="qa-textarea" rows="4">This sentence have a few grammar mistake and could reads much more smoothly for professional readers.</textarea>
+      </section>
+
+      <section class="card">
+        <h2>2. Plain Text Input</h2>
+        <label for="qa-text-input">Single-line input (supported)</label>
+        <input id="qa-text-input" type="text" value="me and my team is shipping this update tomorrow" />
+      </section>
+
+      <section class="card">
+        <h2>3. Contenteditable Editor</h2>
+        <label>Rich editable area (supported)</label>
+        <div id="qa-contenteditable" class="editable" contenteditable="true">
+          We wanted to reach out real quick and let you know that the draft report are almost finish and will be send soon.
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>4. Simulated Controlled Input (React/Vue Event Check)</h2>
+        <p>Tracks bubbling <code>input</code> and <code>change</code> events triggered on Accept.</p>
+        <label for="qa-controlled">Controlled draft field (supported)</label>
+        <textarea id="qa-controlled" rows="3">Please review this rough note before the meeting start.</textarea>
+        <div id="controlled-log" class="log">input events: 0 | change events: 0 | last value length: 53</div>
+      </section>
+
+      <section class="card">
+        <h2>5. Multiple Editable Areas &amp; Long Text (&gt; 6,000 chars)</h2>
+        <div class="grid">
+          <div>
+            <label for="qa-multi-a">Area A</label>
+            <textarea id="qa-multi-a" rows="3">First independent draft area for testing selection loss.</textarea>
+          </div>
+          <div>
+            <label for="qa-multi-b">Area B</label>
+            <textarea id="qa-multi-b" rows="3">Second independent draft area for switching focus.</textarea>
+          </div>
+        </div>
+        <label for="qa-long-text" style="margin-top: 12px;">Long text field (over 6,000-character limit)</label>
+        <textarea id="qa-long-text" rows="3"></textarea>
+        <div class="row">
+          <button id="fill-long-btn" type="button">Fill 6,200 characters</button>
+          <button id="select-long-btn" type="button">Select all long text</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>6. Read-Only &amp; Disabled Fields (Must Not Replace Inline)</h2>
+        <div class="grid">
+          <div>
+            <label for="qa-readonly">Read-only textarea</label>
+            <textarea id="qa-readonly" rows="2" readonly>This text is read-only and should not be edited inline.</textarea>
+          </div>
+          <div>
+            <label for="qa-disabled">Disabled textarea</label>
+            <textarea id="qa-disabled" rows="2" disabled>This field is disabled.</textarea>
+          </div>
+        </div>
+        <p style="margin-top: 10px;">
+          Read-only prose selection:
+          <span id="qa-prose">Select this plain paragraph text to verify Copy fallback with Accept disabled.</span>
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>7. Sensitive &amp; Ignored Fields (Must Be Blocked)</h2>
+        <p>All values below are fake placeholders. NextWrite must refuse to read or replace them.</p>
+        <div class="grid">
+          <div>
+            <label for="qa-password">Password input</label>
+            <input id="qa-password" type="password" value="fake-placeholder-pass" />
+          </div>
+          <div>
+            <label for="qa-cc-number">Credit card autocomplete field</label>
+            <input id="qa-cc-number" type="text" autocomplete="cc-number" value="0000 0000 0000 0000" />
+          </div>
+          <div>
+            <label for="qa-cvv">CVV/security code field</label>
+            <input id="qa-cvv" name="cvv" type="text" value="000" />
+          </div>
+          <div>
+            <label for="qa-ignore-direct">Direct data-nextwrite-ignore</label>
+            <textarea id="qa-ignore-direct" rows="2" data-nextwrite-ignore>Ignored text content.</textarea>
+          </div>
+        </div>
+        <div data-nextwrite-ignore="true" style="margin-top: 12px;">
+          <label for="qa-ignore-ancestor">Ancestor data-nextwrite-ignore container</label>
+          <textarea id="qa-ignore-ancestor" rows="2">Text inside an ignored parent container.</textarea>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>8. Empty Selection Test</h2>
+        <p>Place your cursor inside any field above without selecting text and press <code>Ctrl+Shift+Y</code> (or <code>Command+Shift+Y</code> on macOS). NextWrite should report that no text is selected.</p>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var controlled = document.getElementById('qa-controlled');
+        var logEl = document.getElementById('controlled-log');
+        var inputCount = 0;
+        var changeCount = 0;
+
+        function renderLog() {
+          logEl.textContent =
+            'input events: ' +
+            inputCount +
+            ' | change events: ' +
+            changeCount +
+            ' | last value length: ' +
+            controlled.value.length;
+        }
+
+        controlled.addEventListener('input', function () {
+          inputCount += 1;
+          renderLog();
+        });
+
+        controlled.addEventListener('change', function () {
+          changeCount += 1;
+          renderLog();
+        });
+
+        var longEl = document.getElementById('qa-long-text');
+        document.getElementById('fill-long-btn').addEventListener('click', function () {
+          var chunk = 'NextWrite QA sample sentence for length limit testing. ';
+          var repeated = chunk.repeat(Math.ceil(6200 / chunk.length));
+          longEl.value = repeated.slice(0, 6200);
+        });
+        document.getElementById('select-long-btn').addEventListener('click', function () {
+          longEl.focus();
+          longEl.select();
+        });
+      })();
+    </script>
+  </body>
+</html>

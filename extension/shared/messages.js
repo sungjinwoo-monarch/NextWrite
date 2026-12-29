@@ -14,7 +14,13 @@ export const MESSAGE_TYPES = Object.freeze({
   TRANSFORM_TEXT: 'nextwrite:transform-text',
   CANCEL_REQUEST: 'nextwrite:cancel-request',
   GET_STATUS: 'nextwrite:get-status',
+  INLINE_TRIGGER: 'nextwrite:inline-trigger',
 });
+
+export const CONTENT_SCRIPT_ALLOWED_MESSAGE_TYPES = Object.freeze([
+  MESSAGE_TYPES.TRANSFORM_TEXT,
+  MESSAGE_TYPES.CANCEL_REQUEST,
+]);
 
 export const SENDER_SCOPES = Object.freeze({
   EXTENSION_ONLY: 'extension_only',
@@ -55,6 +61,18 @@ function isPlainObject(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+export function isWebUrl(url) {
+  if (typeof url !== 'string' || url.length === 0) {
+    return false;
+  }
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Validate the chrome.runtime.MessageSender context.
  * @param {chrome.runtime.MessageSender | null | undefined} sender
@@ -75,10 +93,12 @@ export function validateSender(
     return result(false, ERROR_CODES.INVALID_SENDER, 'Message rejected from untrusted extension ID.');
   }
 
+  const extensionOrigin = `chrome-extension://${expectedExtensionId}/`;
+  const hasTab = sender.tab !== undefined;
+
   if (scope === SENDER_SCOPES.EXTENSION_ONLY) {
-    const extensionOrigin = `chrome-extension://${expectedExtensionId}/`;
     const isExtensionPage =
-      !sender.tab &&
+      !hasTab &&
       typeof sender.url === 'string' &&
       sender.url.startsWith(extensionOrigin);
 
@@ -89,6 +109,30 @@ export function validateSender(
         'This message is restricted to extension pages.'
       );
     }
+    return result(true);
+  }
+
+  if (hasTab) {
+    if (
+      !isPlainObject(sender.tab) ||
+      typeof sender.tab.id !== 'number' ||
+      !Number.isInteger(sender.tab.id) ||
+      sender.tab.id < 0
+    ) {
+      return result(false, ERROR_CODES.INVALID_SENDER, 'Invalid tab context in content-script sender.');
+    }
+    if (typeof sender.url === 'string' && !isWebUrl(sender.url)) {
+      return result(
+        false,
+        ERROR_CODES.INVALID_SENDER,
+        'Content-script messages are only permitted from http(s) web pages.'
+      );
+    }
+    return result(true);
+  }
+
+  if (typeof sender.url !== 'string' || !sender.url.startsWith(extensionOrigin)) {
+    return result(false, ERROR_CODES.INVALID_SENDER, 'Unrecognized extension sender URL.');
   }
 
   return result(true);
@@ -170,6 +214,10 @@ export function validateMessage(message, limits = {}) {
       return result(false, ERROR_CODES.INVALID_MESSAGE, 'Unexpected fields in status request.');
     }
     return result(true);
+  }
+
+  if (message.type === MESSAGE_TYPES.INLINE_TRIGGER) {
+    return result(false, ERROR_CODES.INVALID_MESSAGE, 'Inline trigger is outbound-only.');
   }
 
   if (message.type === MESSAGE_TYPES.CANCEL_REQUEST) {

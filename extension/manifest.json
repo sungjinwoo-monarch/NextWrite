@@ -32,5 +32,14 @@
       "128": "assets/icons/icon-128.png"
     }
   },
+  "commands": {
+    "open-nextwrite-inline": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "Invoke NextWrite inline writing assistant for selected text"
+    }
+  },
   "options_page": "options/options.html"
 }

@@ -11,7 +11,7 @@ import { MESSAGE_TYPES } from '../../extension/shared/messages.js';
 import { transformText } from '../../extension/background/openrouter-client.js';
 import { createMessageHandler } from '../../extension/background/service-worker.js';
 
-const FAKE_KEY = 'sk-or-v1-secret-test-key-should-never-leak';
+const FAKE_KEY = 'fake-test-api-key-not-real';
 const FAKE_MODEL = 'vendor/example-model';
 const FAKE_USER_TEXT = 'Private user draft containing sensitive wording.';
 const EXT_ID = 'abcdefghijklmnopabcdefghijklmnop';

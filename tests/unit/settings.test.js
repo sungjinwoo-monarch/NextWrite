@@ -74,16 +74,16 @@ describe('settings validation', () => {
     assert.deepEqual(validateApiKeyInput(''), { ok: true, value: '' });
     assert.deepEqual(validateApiKeyInput('   '), { ok: true, value: '' });
 
-    const valid = validateApiKeyInput('  sk-or-v1-test-key-123  ');
+    const valid = validateApiKeyInput('  fake-test-key-123  ');
     assert.equal(valid.ok, true);
-    assert.equal(valid.value, 'sk-or-v1-test-key-123');
+    assert.equal(valid.value, 'fake-test-key-123');
 
-    const withSpace = validateApiKeyInput('sk-or key with space');
+    const withSpace = validateApiKeyInput('fake-key with space');
     assert.equal(withSpace.ok, false);
     assert.equal(withSpace.code, ERROR_CODES.INVALID_API_KEY);
-    assert.ok(!withSpace.error.includes('sk-or'));
+    assert.ok(!withSpace.error.includes('fake-key'));
 
-    const withNewline = validateApiKeyInput('sk-or\nkey');
+    const withNewline = validateApiKeyInput('fake-key\nvalue');
     assert.equal(withNewline.ok, false);
     assert.equal(withNewline.code, ERROR_CODES.INVALID_API_KEY);
 
@@ -180,14 +180,14 @@ describe('storage integration (chrome.storage.local)', () => {
 
   it('saves and restores all settings (simulated page reload)', async () => {
     await saveSettings({
-      apiKey: '  sk-or-v1-sample  ',
+      apiKey: '  fake-key-sample  ',
       modelId: '  vendor/sample-model  ',
       defaultTone: 'friendly',
     });
 
     const reloaded = await getSettings();
     assert.deepEqual(reloaded, {
-      apiKey: 'sk-or-v1-sample',
+      apiKey: 'fake-key-sample',
       modelId: 'vendor/sample-model',
       defaultTone: 'friendly',
     });
@@ -195,7 +195,7 @@ describe('storage integration (chrome.storage.local)', () => {
 
   it('keeps existing settings intact when only one setting is changed', async () => {
     await saveSettings({
-      apiKey: 'sk-or-v1-keep-me',
+      apiKey: 'fake-key-keep-me',
       modelId: 'vendor/initial-model',
       defaultTone: 'professional',
     });
@@ -203,7 +203,7 @@ describe('storage integration (chrome.storage.local)', () => {
     // Change only tone
     await saveSettings({ defaultTone: 'concise' });
     assert.deepEqual(await getSettings(), {
-      apiKey: 'sk-or-v1-keep-me',
+      apiKey: 'fake-key-keep-me',
       modelId: 'vendor/initial-model',
       defaultTone: 'concise',
     });
@@ -211,7 +211,7 @@ describe('storage integration (chrome.storage.local)', () => {
     // Change only model ID (including clearing it to empty string)
     await saveSettings({ modelId: '' });
     assert.deepEqual(await getSettings(), {
-      apiKey: 'sk-or-v1-keep-me',
+      apiKey: 'fake-key-keep-me',
       modelId: '',
       defaultTone: 'concise',
     });
@@ -226,7 +226,7 @@ describe('storage integration (chrome.storage.local)', () => {
     await saveSettings(formCheck.updates);
 
     assert.deepEqual(await getSettings(), {
-      apiKey: 'sk-or-v1-keep-me',
+      apiKey: 'fake-key-keep-me',
       modelId: 'vendor/new-model',
       defaultTone: 'formal',
     });
@@ -234,7 +234,7 @@ describe('storage integration (chrome.storage.local)', () => {
 
   it('clears only the API key without removing model ID or tone', async () => {
     await saveSettings({
-      apiKey: 'sk-or-v1-to-clear',
+      apiKey: 'fake-key-to-clear',
       modelId: 'vendor/saved-model',
       defaultTone: 'casual',
     });
@@ -263,10 +263,10 @@ describe('storage integration (chrome.storage.local)', () => {
 
   it('never writes to chrome.storage.sync', async () => {
     await saveSettings({
-      apiKey: 'sk-or-v1-local-only',
+      apiKey: 'fake-key-local-only',
       modelId: 'vendor/model',
       defaultTone: 'professional',
     });
-    assert.equal(mock.store.get(STORAGE_KEYS.API_KEY), 'sk-or-v1-local-only');
+    assert.equal(mock.store.get(STORAGE_KEYS.API_KEY), 'fake-key-local-only');
   });
 });

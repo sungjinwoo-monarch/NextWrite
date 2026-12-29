@@ -2,36 +2,44 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in NextWrite, please **do not** open a public issue containing exploit details or secrets. Report it privately through GitHub Security Advisories on the NextLabs/NextWrite repository once published, or contact the maintainer directly.
+If you discover a security vulnerability in NextWrite, please **do not** open a public issue containing exploit details or secrets. Report it privately through GitHub Security Advisories on the NextLabs/NextWrite repository, or contact the maintainer directly.
 
 ## Security Model & Known Boundaries
 
 ### 1. API Keys & Secrets
 - Never hardcode API keys, tokens, or `.env` secrets in the repository.
-- User-supplied OpenRouter API keys are stored only in `chrome.storage.local` (never `chrome.storage.sync`), never logged to console, and never accessible to content scripts or host web pages.
+- User-supplied OpenRouter API keys are stored only in `chrome.storage.local` (never `chrome.storage.sync`), never logged to console, never pre-filled back into the Options DOM, and never accessible to content scripts or host web pages.
 - **Limitation:** Browser extension local storage relies on OS/browser profile isolation and does not protect against malware running with the user's OS privileges.
 
 ### 2. Closed Shadow DOM Is UI Isolation, Not a Security Boundary
-- When inline preview UI is introduced in Milestone 5, it will use a **closed Shadow DOM** to prevent host-page stylesheets and casual DOM queries from breaking layout or styling.
+- The inline preview overlay (`extension/content/overlay.js`) uses a **closed Shadow DOM** to prevent host-page stylesheets and casual DOM queries from breaking layout or styling.
 - **Closed Shadow DOM is NOT a security boundary.** Malicious or compromised host-page JavaScript running in the same page context can monkey-patch DOM APIs (`attachShadow`, `Element.prototype`, etc.) or inspect text present in the page's own fields.
 - Therefore, NextWrite never stores secrets (such as API keys) inside content scripts or Shadow DOM nodes, and never treats content-script UI state as trusted.
 
-### 3. Message Validation (Sender, Payload, Size)
-- All messages routed to the background service worker must pass strict validation defined in `extension/shared/messages.js`:
-  - **Sender context:** `sender.id` must match `chrome.runtime.id`, and privileged actions (e.g., reading/writing settings) must originate strictly from extension pages—not content scripts.
-  - **Payload shape:** Message `type` must be on an explicit allowlist, with validated field types and non-empty string checks.
-  - **Request size:** Input character length and serialized UTF-8 byte length must stay within configured limits (`MAX_INPUT_CHARS`, `MAX_PAYLOAD_BYTES`).
+### 3. Strict Message Validation & Sender Isolation
+All runtime messages are validated in `extension/shared/messages.js` and `extension/background/service-worker.js`:
+- **No `onMessageExternal`:** Web pages cannot message the background service worker directly.
+- **`GET_STATUS` is `EXTENSION_ONLY`:** Restricted to popup/options (`chrome-extension://<id>/`, no `sender.tab`) and returns only non-secret booleans/metadata.
+- **Content-script allowlist:** Injected content scripts may send only `TRANSFORM_TEXT` and `CANCEL_REQUEST`, and only from a valid numeric `tab.id >= 0` on an `http(s)` URL.
+- **Outbound-only trigger:** `INLINE_TRIGGER` is rejected if sent inbound to the service worker, and `content.js` accepts it only when `sender.id === runtime.id && !sender.tab`.
+- **Owner-scoped cancellation:** In-flight requests are tracked by `ownerKey` (`tab:<id>` vs. `extension`) so one tab cannot cancel another tab's or the popup's request.
+- **Size & schema enforcement:** Message types, action IDs, tone presets, character counts (`6,000` input / `24,000` output), and UTF-8 byte sizes (`32,768` request / `262,144` response) are strictly enforced.
 
-### 4. XSS & Injection Defenses
-- All dynamic content (including future AI responses) must be rendered using `textContent` or safe DOM APIs—never `innerHTML`.
-- Extension pages rely on Manifest V3's strict default Content Security Policy (no inline scripts, no `eval`).
+### 4. XSS & Prompt-Injection Defenses
+- All dynamic text and AI responses are rendered exclusively using `textContent`, `textarea.value`, or `createTextNode`—never `innerHTML`, `outerHTML`, or `eval`.
+- Extension pages rely on Manifest V3's strict default Content Security Policy.
 - No `web_accessible_resources` are declared, minimizing page-level extension fingerprinting.
+- `extension/background/prompt-builder.js` wraps user text in per-request delimiter tags and instructs the model to treat it strictly as untrusted data. Because LLMs cannot guarantee 100% prompt-injection immunity, NextWrite **never** replaces webpage text automatically—explicit user preview and **Accept** are always required.
 
 ### 5. Sensitive Form Fields
-- Content scripts (Milestone 5) must skip `<input type="password">`, payment/card autocomplete fields (`cc-*`), and elements explicitly marked with `data-nextwrite-ignore`.
-- Dedicated automated tests for sensitive-field detection will be added in Milestone 5.
+- `extension/content/dom-adapter.js` skips `<input type="password">`, `cc-*` and auth/OTP `autocomplete` fields, common payment/credential `name`/`id` tokens, non-prose input types (`email`, `tel`, `number`, etc.), and elements/ancestors marked with `data-nextwrite-ignore`.
+- Sensitivity heuristics cannot detect every custom-named sensitive field; users should avoid invoking AI assistants on confidential data.
 
-## Planned Security-Focused Test Coverage
-- Message sender, payload schema, and size-limit validation (`tests/unit/messages.test.js` — included in Milestone 1)
-- Malformed, empty, truncated, and oversized AI responses (Milestone 3)
-- Sensitive field exclusion and safe DOM text handling (Milestone 5)
+## Automated Security Test Coverage
+- Sender context, schema, and UTF-8/character limits (`tests/unit/messages.test.js`)
+- Local-only storage and API key error sanitization (`tests/unit/settings.test.js`)
+- Prompt-injection boundary isolation (`tests/unit/prompt-builder.test.js`)
+- Malformed/empty/oversized AI responses and secret-leak checks (`tests/unit/openrouter-client.test.js`)
+- Sensitive field exclusions and `createTextNode` XSS safety (`tests/unit/dom-adapter.test.js`)
+- Closed Shadow DOM and `innerHTML` prohibition (`tests/unit/overlay.test.js`)
+- Content-script sender allowlist, cross-tab cancel isolation, and duplicate injection guards (`tests/unit/inline-integration.test.js`)
