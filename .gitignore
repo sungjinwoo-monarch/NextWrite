@@ -1,0 +1,46 @@
+# Secrets, API keys, and local environment files
+.env
+.env.*
+*.env
+*.key
+*.pem
+*.p12
+*.pfx
+*.secret
+secrets.*
+credentials.*
+api-key*
+api_key*
+config.local.*
+
+# Dependencies (if any dev tools are added later)
+node_modules/
+
+# Packaging and build artifacts
+dist/
+build/
+*.zip
+*.crx
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor directories
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.orig
+tmp/
+temp/
+
+# Logs
+*.log
+npm-debug.log*

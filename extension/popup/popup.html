@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NextWrite</title>
+    <link rel="stylesheet" href="../shared/theme.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <div class="brand">
+          <h1 class="title">NextWrite</h1>
+          <span id="version" class="badge"></span>
+        </div>
+        <button id="open-options" type="button" class="button button-ghost">
+          Settings
+        </button>
+      </header>
+
+      <div id="config-banner" class="banner banner-muted" role="status" aria-live="polite" hidden>
+        <span id="config-message"></span>
+        <button id="config-settings-btn" type="button" class="inline-link">
+          Open Settings
+        </button>
+      </div>
+
+      <div id="feedback-banner" class="banner" role="status" aria-live="polite" hidden></div>
+
+      <form id="popup-form" class="form" novalidate>
+        <div class="field">
+          <div class="label-row">
+            <label for="input-text" class="label">Input text</label>
+            <span id="char-count" class="counter" aria-live="polite">0 / 6,000</span>
+          </div>
+          <textarea
+            id="input-text"
+            class="textarea"
+            rows="6"
+            placeholder="Paste or type text to improve..."
+            aria-describedby="char-count"
+          ></textarea>
+        </div>
+
+        <fieldset id="action-fieldset" class="fieldset">
+          <legend class="label">Action</legend>
+          <div id="action-group" class="action-grid" role="group" aria-label="Writing actions">
+            <button type="button" class="action-btn" data-action="grammar" aria-pressed="true">
+              Grammar
+            </button>
+            <button type="button" class="action-btn" data-action="rewrite" aria-pressed="false">
+              Rewrite
+            </button>
+            <button type="button" class="action-btn" data-action="tone" aria-pressed="false">
+              Tone
+            </button>
+            <button type="button" class="action-btn" data-action="shorten" aria-pressed="false">
+              Shorten
+            </button>
+            <button type="button" class="action-btn" data-action="expand" aria-pressed="false">
+              Expand
+            </button>
+          </div>
+        </fieldset>
+
+        <div id="tone-field" class="field" hidden>
+          <label for="tone-select" class="label">Tone</label>
+          <select id="tone-select" class="select"></select>
+        </div>
+
+        <div class="primary-actions">
+          <button id="submit-btn" type="submit" class="button button-primary">
+            Improve Writing
+          </button>
+          <button id="cancel-btn" type="button" class="button button-secondary" hidden>
+            Cancel
+          </button>
+        </div>
+      </form>
+
+      <div id="loading-panel" class="loading-panel" role="status" aria-live="polite" hidden>
+        Processing request...
+      </div>
+
+      <section id="result-panel" class="result-panel" aria-labelledby="result-heading" hidden>
+        <div class="label-row">
+          <label id="result-heading" for="result-text" class="label">Improved text</label>
+        </div>
+        <textarea
+          id="result-text"
+          class="textarea textarea-readonly"
+          rows="6"
+          readonly
+          aria-label="Improved text result"
+        ></textarea>
+        <div class="result-actions">
+          <button id="copy-btn" type="button" class="button button-secondary">
+            Copy Result
+          </button>
+          <button id="replace-btn" type="button" class="button button-secondary">
+            Replace Input
+          </button>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span class="meta">NextLabs · OpenRouter</span>
+      </footer>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

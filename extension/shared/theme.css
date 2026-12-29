@@ -1,0 +1,49 @@
+/* NextWrite dark-first design tokens. No gradients, no decorative animations. */
+
+:root {
+  color-scheme: dark;
+
+  --nw-bg: #0f0f11;
+  --nw-surface: #18181b;
+  --nw-surface-muted: #1f1f24;
+  --nw-border: #2a2a30;
+  --nw-border-strong: #3f3f46;
+
+  --nw-text: #f4f4f5;
+  --nw-text-muted: #a1a1aa;
+  --nw-accent: #e4e4e7;
+  --nw-focus-ring: #71717a;
+
+  --nw-success-bg: #132218;
+  --nw-success-border: #254d33;
+  --nw-success-text: #a7f3c1;
+
+  --nw-danger-bg: #261416;
+  --nw-danger-border: #5c262c;
+  --nw-danger-text: #fca5a5;
+
+  --nw-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --nw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --nw-radius: 6px;
+  --nw-space-1: 4px;
+  --nw-space-2: 8px;
+  --nw-space-3: 12px;
+  --nw-space-4: 16px;
+  --nw-space-5: 20px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--nw-bg);
+  color: var(--nw-text);
+  font-family: var(--nw-font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+}
