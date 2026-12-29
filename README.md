@@ -1,63 +1,212 @@
+<div align="center">
+
+<img src="extension/assets/icons/icon-128.png" alt="NextWrite logo" width="76" height="76" />
+
 # NextWrite
 
-An open-source, privacy-first AI writing assistant for Chrome built by **NextLabs**.
+**Write better. Stay in control.**
 
-NextWrite is a lightweight Manifest V3 Chrome extension using plain HTML, CSS, and vanilla JavaScript with zero build step and zero runtime dependencies. Users bring their own OpenRouter API key and choose their own model ID—no hardcoded free models, no telemetry, and no broad website access.
+A lightweight, open-source Grammarly alternative for Chrome, powered by AI.
 
-> **Release candidate:** `v0.1.0` (Milestones 1–5 implemented and unit-tested). Live Chrome QA checklist is documented below.
+NextWrite is an open-source, privacy-first AI writing assistant for Chrome, independently developed by a solo developer. Fix grammar, rewrite sentences, adjust tone, shorten and expand text directly in the browser without leaving the page.
 
-## Features
+Bring your own OpenRouter API key and choose your preferred AI model. No telemetry, no unnecessary permissions and no complicated setup.
 
-- **Five writing actions:** Fix Grammar, Rewrite, Adjust Tone (`Professional`, `Casual`, `Friendly`, `Formal`, `Concise`), Shorten, and Expand.
-- **Standalone popup editor:** Input box with live `6,000`-character counter, action/tone controls, loading & cancel states, plain-text result panel, **Copy Result**, and **Replace Input**.
-- **Inline webpage assistant (on demand):** Invoke via right-click context menu on selected text or `Ctrl+Shift+Y` (`Command+Shift+Y` on macOS). Previews original vs. improved text inside a closed Shadow DOM overlay with **Accept**, **Copy**, **Retry**, and **Discard**.
-- **Safe editing:** Supports `<textarea>`, plain text `<input>` (`text`, `search`, `url`), and `contenteditable` with React/Vue-compatible `input`/`change` event dispatch and read-only Copy fallback. Never overwrites text automatically.
-- **Bring your own key & model:** Configure your OpenRouter API key, custom model ID, and default tone in Settings (`chrome.storage.local` only—never `chrome.storage.sync`).
-- **Dark-first minimal UI:** Flat colors, crisp borders, zero gradients, zero decorative animations.
+**Latest release: v0.1.0**
 
-## Key Engineering & Security Principles
+[![Version](https://img.shields.io/badge/version-v0.1.0-18181b?style=flat-square&labelColor=0f0f11)](https://github.com/sungjinwoo-monarch/NextWrite/releases/tag/v0.1.0)
+[![License: MIT](https://img.shields.io/badge/license-MIT-18181b?style=flat-square&labelColor=0f0f11)](LICENSE)
+[![Chrome Manifest V3](https://img.shields.io/badge/Chrome-Manifest_V3-18181b?style=flat-square&labelColor=0f0f11)](extension/manifest.json)
+[![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla_JS-18181b?style=flat-square&labelColor=0f0f11)](#technology-stack)
 
-- **Least-privilege permissions:** `storage`, `activeTab`, `scripting`, `contextMenus`, and `https://openrouter.ai/*` only. No `<all_urls>`, no `tabs`, no `web_accessible_resources`.
-- **Separated activation paths:** Toolbar popup (`action.default_popup`) is independent from the `open-nextwrite-inline` keyboard shortcut and context-menu injection.
-- **Service-worker-only API gateway:** Content scripts and popup never read `chrome.storage.local` or call OpenRouter directly. Content scripts are permitted to send only `TRANSFORM_TEXT` and `CANCEL_REQUEST`.
-- **Sensitive-field exclusions:** Skips `type="password"`, `cc-*`, auth/OTP `autocomplete`, payment/credential `name`/`id` tokens, and `data-nextwrite-ignore` elements/ancestors.
-- **UI isolation disclaimer:** Closed Shadow DOM provides UI/CSS isolation only—not a security boundary against malicious host-page scripts.
+[Features](#-features) · [How It Works](#how-it-works) · [Installation](#-installation) · [Usage](#-usage-guide) · [Privacy & Security](#-privacy-and-security) · [Architecture](docs/ARCHITECTURE.md)
 
-## Project Structure
+</div>
+
+> **Scope:** NextWrite focuses on fast, on-demand text improvement using your own OpenRouter model. It is not a full replacement for Grammarly (it does not provide always-on background proofreading, plagiarism checks, or shared team style guides).
+
+---
+
+## 🖼️ Product Preview
+
+Screenshots have not been added yet. Capture real screenshots of the running extension and place them inside [`docs/screenshots/`](docs/screenshots/README.md) before linking them here.
+
+| View | Expected File | Status |
+| --- | --- | --- |
+| **Toolbar Popup Editor** | `docs/screenshots/popup.png` | Not captured yet |
+| **Settings Page** | `docs/screenshots/options.png` | Not captured yet |
+| **Inline Preview Overlay** | `docs/screenshots/inline-preview.png` | Not captured yet |
+| **Context Menu** | `docs/screenshots/context-menu.png` | Not captured yet |
+
+---
+
+## ✨ Features
+
+| Feature | Description |
+| --- | --- |
+| **Fix Grammar** | Correct grammar, spelling and sentence structure. |
+| **Rewrite** | Rephrase text while preserving its meaning. |
+| **Adjust Tone** | Change writing tone. |
+| **Shorten** | Make writing more concise. |
+| **Expand** | Add detail and improve sentence development using existing ideas. |
+| **Popup Editor** | Transform text from the extension popup (`6,000`-character limit). |
+| **Inline Assistant** | Improve selected text directly on webpages (`textarea`, text `input`, `contenteditable`). |
+| **Keyboard Shortcut** | Open the inline assistant using `Ctrl+Shift+Y` (`Command+Shift+Y` on macOS). |
+| **Sensitive Field Protection** | Avoid supported sensitive and ignored fields (`password`, `cc-*`, `data-nextwrite-ignore`). |
+| **Preview Controls** | Accept, Copy, Retry and Discard — never overwrites text automatically. |
+
+**Supported tones:** `Professional` · `Casual` · `Friendly` · `Formal` · `Concise`
+
+---
+
+## How It Works
+
+NextWrite separates webpage interaction from API credentials. Content scripts handle selection capture and preview rendering only; the background service worker is the sole gateway to OpenRouter.
+
+```mermaid
+flowchart LR
+    User["User"]
+    Trigger["Chrome Popup / Context Menu / Ctrl+Shift+Y"]
+    CS["Content Script"]
+    DOM["DOM Adapter"]
+    SW["Background Service Worker"]
+    OR["OpenRouter API"]
+    MP["Selected Model Provider"]
+    Preview["Preview Overlay / Popup Result"]
+    Approval["User Approval (Accept)"]
+    Replace["Page Replacement"]
+
+    User --> Trigger
+    Trigger -->|"Popup flow"| SW
+    Trigger -->|"Inline flow"| CS
+    CS --> DOM
+    DOM -->|"Selected text"| SW
+    SW -->|"HTTPS POST"| OR
+    OR --> MP
+    MP -->|"Improved text"| OR
+    OR --> SW
+    SW --> Preview
+    Preview --> Approval
+    Approval -->|"Explicit click only"| Replace
+    Replace --> DOM
+```
+
+- **No API key in content scripts:** Content scripts never read `chrome.storage.local` or call external endpoints directly.
+- **Service worker gateway:** All OpenRouter requests run inside the background service worker with timeouts, error sanitization and sender validation.
+- **Explicit approval required:** Page text is never replaced automatically. Clicking **Accept** re-checks that the field is still connected, non-sensitive and unchanged before updating it with React/Vue-compatible `input` and `change` events.
+
+---
+
+## Technology Stack
+
+| Technology | Role |
+| --- | --- |
+| **Chrome Extension Manifest V3** | Runtime architecture using a module service worker and least-privilege permissions (`storage`, `activeTab`, `scripting`, `contextMenus`). |
+| **HTML** | Semantic, accessible popup, options and local QA fixture markup. |
+| **CSS** | Dark-first flat styling with shared design tokens (`extension/shared/theme.css`). |
+| **Vanilla JavaScript** | Zero-build ES modules in extension pages/worker and classic IIFEs for on-demand content scripts. |
+| **OpenRouter API** | HTTPS chat completions endpoint using your own API key and selected model ID. |
+| **Chrome Storage API** | Device-local persistence via `chrome.storage.local` (never `chrome.storage.sync`). |
+| **Node.js built-in test runner** | Zero-dependency automated tests via `node:test` and `node:assert/strict`. |
+| **Git and GitHub** | Version control, issue tracking and public release distribution. |
+
+---
+
+## 📦 Installation
+
+### Clone the repository (Windows PowerShell)
+
+```powershell
+git clone https://github.com/sungjinwoo-monarch/NextWrite.git
+cd NextWrite
+```
+
+### Load in Google Chrome
+
+1. Open `chrome://extensions`.
+2. Enable **Developer mode**.
+3. Select **Load unpacked**.
+4. Select the **`extension/`** folder (not the repository root).
+5. Open NextWrite **Settings** (from the popup button or **Details → Extension options**).
+6. Add your own **OpenRouter API key**.
+7. Enter your preferred OpenRouter **model ID** (pricing and availability depend on the model you choose).
+8. Click **Save Settings**.
+
+> You must provide your own OpenRouter API key and choose a model ID. NextWrite does not ship with a hardcoded key or assume any model is always free.
+
+---
+
+## 📖 Usage Guide
+
+- **Popup Editor:** Click the NextWrite toolbar icon, paste or type up to `6,000` characters, choose an action (and tone when **Tone** is selected), click **Improve Writing**, then use **Copy Result** or **Replace Input**.
+- **Right-click Context Menu:** Select text on an `http://` or `https://` page, right-click → **NextWrite**, and pick **Fix Grammar**, **Rewrite**, **Adjust Tone** (5 presets), **Shorten** or **Expand**.
+- **Keyboard Shortcut:** Select text and press **`Ctrl+Shift+Y`** (`Command+Shift+Y` on macOS). Rebind at `chrome://extensions/shortcuts` if another extension already uses it.
+- **Review & Apply:** Compare **Original** and **Improved** text in the preview overlay. Click **Accept** to replace the selected text, **Copy** to place it on your clipboard without changing the page, **Retry** to regenerate, or **Discard** (`Esc`) to close and cancel active requests.
+- **Read-only text:** Selections outside editable fields display the preview with **Accept** disabled so you can copy the result safely.
+
+Restricted browser pages (`chrome://`, `edge://`, `chrome-extension://`, Chrome Web Store) block script injection; use the toolbar popup on those pages instead.
+
+---
+
+## 🔒 Privacy and Security
+
+### Controls
+
+- **Local API key storage:** Credentials and preferences are stored only in `chrome.storage.local` (never `chrome.storage.sync`). Saved keys are never pre-filled back into the Settings input.
+- **Background-only API calls:** Only the background service worker communicates with `https://openrouter.ai/api/v1/chat/completions`, without sending active tab URLs, page titles or `HTTP-Referer` headers.
+- **No telemetry:** No analytics, tracking, crash reporting or third-party project servers.
+- **Minimal permissions:** Requests only `storage`, `activeTab`, `scripting`, `contextMenus` and `https://openrouter.ai/*`. No `<all_urls>` permission and no `web_accessible_resources`.
+- **Sensitive-field exclusion:** Skips `<input type="password">`, `cc-*` and auth/OTP `autocomplete` fields, common payment/credential `name`/`id` tokens, non-prose input types (`email`, `tel`, `number`, etc.) and `data-nextwrite-ignore` elements/ancestors.
+- **Explicit approval & safe rendering:** All dynamic output is rendered with `textContent`, `textarea.value` or `createTextNode` (never `innerHTML`). Page text changes only when you click **Accept**.
+
+### Honest Limitations
+
+- `chrome.storage.local` is **not encrypted** against local malware or another person with access to your unlocked OS profile.
+- **Closed Shadow DOM** provides UI/CSS isolation, **not** a security boundary against malicious scripts running in the host page.
+- Submitted text is sent to **OpenRouter** and forwarded to your selected **downstream model provider**. Data retention, logging and training policies vary by provider.
+- Sensitive-field detection uses heuristics and is not guaranteed to catch every custom-named field. Do not send passwords, payment details or confidential data to third-party models.
+
+See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md) for full details and vulnerability reporting.
+
+---
+
+## 📁 Project Structure
 
 ```text
 NextWrite/
-├── docs/
-│   └── ARCHITECTURE.md
-├── extension/              # Load this folder via chrome://extensions
+├── docs/                           # Architecture and screenshot guide
+│   ├── ARCHITECTURE.md
+│   └── screenshots/
+│       └── README.md
+├── extension/                      # Unpacked Chrome extension root
 │   ├── manifest.json
-│   ├── assets/icons/       # 16, 32, 48, and 128 px PNG icons
-│   ├── background/
+│   ├── assets/icons/               # 16, 32, 48 and 128 px PNG icons
+│   ├── background/                 # Service worker, OpenRouter client, prompts, menus
 │   │   ├── browser-integration.js
 │   │   ├── openrouter-client.js
 │   │   ├── prompt-builder.js
 │   │   └── service-worker.js
-│   ├── content/
+│   ├── content/                    # On-demand classic IIFE scripts
 │   │   ├── content.js
 │   │   ├── dom-adapter.js
 │   │   └── overlay.js
-│   ├── options/
+│   ├── options/                    # Settings page
 │   │   ├── options.html
 │   │   ├── options.css
 │   │   └── options.js
-│   ├── popup/
+│   ├── popup/                      # Toolbar popup editor
 │   │   ├── popup.html
 │   │   ├── popup.css
 │   │   └── popup.js
-│   └── shared/
+│   └── shared/                     # Constants, validation, storage, theme tokens
 │       ├── constants.js
 │       ├── messages.js
 │       ├── settings.js
 │       ├── storage.js
 │       └── theme.css
-├── tests/
+├── tests/                          # Manual QA fixture and automated unit tests
 │   ├── fixtures/
-│   │   └── qa-page.html    # Local manual QA fixture page
+│   │   └── qa-page.html
 │   └── unit/
 │       ├── browser-integration.test.js
 │       ├── dom-adapter.test.js
@@ -78,55 +227,72 @@ NextWrite/
 └── SECURITY.md
 ```
 
-## Installation (Load Unpacked in Chrome)
+---
 
-1. Clone or download this repository.
-2. Open `chrome://extensions`.
-3. Enable **Developer mode** (top-right toggle).
-4. Click **Load unpacked**.
-5. Select the `extension/` folder (`NextWrite/extension`, not the repository root).
-6. Pin **NextWrite** from the toolbar extensions menu if desired.
+## 🧪 Testing
 
-## Configuration (OpenRouter API Key & Model)
+Requires **Node.js 20+** (no `npm install` required).
 
-1. Click the NextWrite toolbar icon → **Settings** (or `chrome://extensions` → **Details** → **Extension options**).
-2. Enter your OpenRouter API key. Stored keys are never pre-filled back into the input and remain strictly in `chrome.storage.local` (note: browser local storage is not strongly encrypted against local malware or unlocked OS profile access).
-3. Enter any valid OpenRouter **Model ID** (for example: `provider/model-name`). NextWrite does not hardcode a free model.
-4. Select your **Default tone** and click **Save Settings**.
+```powershell
+# Syntax-check all JavaScript files
+Get-ChildItem -Recurse -File -Filter "*.js" | ForEach-Object { node --check $_.FullName }
 
-## Running Automated Checks
-
-Requires Node.js 20+ (no `npm install` needed):
-
-```bash
+# Run all unit tests
 node --test tests/unit/*.test.js
 ```
 
-To run the local QA page in Chrome:
+**Recorded `v0.1.0` test result:**
+- **87** passing tests
+- **26** suites
+- **0** failures
+- **0** skipped tests
 
-```bash
-cd tests/fixtures
+To test inline editing locally in Chrome, serve `tests/fixtures/` and open `http://localhost:8080/qa-page.html`:
+
+```powershell
+cd tests\fixtures
 python -m http.server 8080
 ```
 
-Then open `http://localhost:8080/qa-page.html`.
+---
 
-## Troubleshooting
+## 🗺️ Roadmap
 
-- **"Could not reach the background service worker" / "Receiving end does not exist":** Open `chrome://extensions` and click **Reload (↻)** on NextWrite (or Remove and Load unpacked `extension/` if an older worker registration is stuck). Check the **Errors** button on the card if present.
-- **`Ctrl+Shift+Y` does nothing:** Check `chrome://extensions/shortcuts`—another extension may already claim `Ctrl+Shift+Y`. Reassign it there if needed.
-- **Context menu or inline preview does not open:** Restricted browser pages (`chrome://`, `edge://`, `chrome-extension://`, Chrome Web Store) do not allow content-script injection; use the toolbar popup on those pages instead.
-- **"The original text changed":** The field content mutated between selection capture and clicking **Accept**. Click **Copy** and paste manually.
-- **HTTP 401 / 402 / 429 errors:** Verify your OpenRouter API key, account credits, or rate limit status on OpenRouter.
+### Available in `v0.1.0`
+- Fix Grammar, Rewrite, Adjust Tone (5 presets), Shorten and Expand actions.
+- Popup editor with live character counter, loading/cancel states, Copy and Replace Input.
+- Inline selection assistant via context menu and `Ctrl+Shift+Y` (`Command+Shift+Y`).
+- `<textarea>`, plain text `<input>` and `contenteditable` support with read-only Copy fallback.
+- Local OpenRouter API key, custom model ID and default tone settings.
+- Sensitive-field exclusions, stale-selection protection and closed Shadow DOM preview.
 
-## Documentation
+### Possible Future Ideas *(not commitments)*
+- Additional Chromium-based browser testing and compatibility improvements.
+- More writing controls and user-defined prompt presets.
+- Improved compatibility with complex rich-text and `<iframe>` editors.
+- Additional model configuration options.
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Privacy Policy](PRIVACY.md)
-- [Security Policy](SECURITY.md)
-- [Contributing](CONTRIBUTING.md)
-- [Changelog](CHANGELOG.md)
+---
 
-## License
+## 🤝 Contributing
 
-[MIT](LICENSE) © 2026 NextLabs
+Contributions, bug reports and thoughtful improvements are welcome.
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) for code conventions, zero-build rules and testing expectations before opening a pull request.
+- Report bugs or suggest ideas in [GitHub Issues](https://github.com/sungjinwoo-monarch/NextWrite/issues).
+- Report security vulnerabilities privately following [SECURITY.md](SECURITY.md).
+- Keep changes focused, avoid unnecessary dependencies and ensure `node --test tests/unit/*.test.js` passes.
+
+---
+
+## 📄 License
+
+Licensed under the [MIT License](LICENSE). Copyright © 2026 — independently developed open-source software.
+
+---
+
+<div align="center">
+
+[Repository](https://github.com/sungjinwoo-monarch/NextWrite) · [Release `v0.1.0`](https://github.com/sungjinwoo-monarch/NextWrite/releases/tag/v0.1.0) · [Issues](https://github.com/sungjinwoo-monarch/NextWrite/issues) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+
+</div>
