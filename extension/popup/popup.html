@@ -9,104 +9,100 @@
   </head>
   <body>
     <main class="popup">
-      <header class="header">
+      <header class="nw-header">
         <div class="brand">
-          <h1 class="title">NextWrite</h1>
+          <span class="brand-badge" aria-hidden="true">N</span>
+          <h1 class="brand-name">NextWrite</h1>
           <span id="version" class="badge"></span>
         </div>
-        <button id="open-options" type="button" class="button button-ghost">
-          Settings
+        <button id="open-options" type="button" class="header-pill-btn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+          <span>Settings</span>
         </button>
       </header>
 
-      <div id="config-banner" class="banner banner-muted" role="status" aria-live="polite" hidden>
+      <div id="config-banner" class="banner banner-warning banner-inset banner-row" role="status" aria-live="polite" hidden>
         <span id="config-message"></span>
-        <button id="config-settings-btn" type="button" class="inline-link">
-          Open Settings
-        </button>
+        <button id="config-settings-btn" type="button" class="inline-link">Configure</button>
       </div>
 
-      <div id="feedback-banner" class="banner" role="status" aria-live="polite" hidden></div>
+      <div id="feedback-banner" class="banner banner-inset" role="status" aria-live="polite" hidden></div>
 
-      <form id="popup-form" class="form" novalidate>
-        <div class="field">
-          <div class="label-row">
-            <label for="input-text" class="label">Input text</label>
+      <form id="popup-form" class="popup-form" novalidate>
+        <section class="section">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="step-dot" aria-hidden="true">1</span>
+              <label for="input-text" class="nw-label">Draft</label>
+            </div>
             <span id="char-count" class="counter" aria-live="polite">0 / 6,000</span>
           </div>
+
           <textarea
             id="input-text"
-            class="textarea"
-            rows="6"
+            class="textarea draft-box"
+            rows="4"
             placeholder="Paste or type text to improve..."
             aria-describedby="char-count"
           ></textarea>
-        </div>
 
-        <fieldset id="action-fieldset" class="fieldset">
-          <legend class="label">Action</legend>
-          <div id="action-group" class="action-grid" role="group" aria-label="Writing actions">
-            <button type="button" class="action-btn" data-action="grammar" aria-pressed="true">
-              Grammar
-            </button>
-            <button type="button" class="action-btn" data-action="rewrite" aria-pressed="false">
-              Rewrite
-            </button>
-            <button type="button" class="action-btn" data-action="tone" aria-pressed="false">
-              Tone
-            </button>
-            <button type="button" class="action-btn" data-action="shorten" aria-pressed="false">
-              Shorten
-            </button>
-            <button type="button" class="action-btn" data-action="expand" aria-pressed="false">
-              Expand
-            </button>
+          <fieldset id="action-fieldset" class="fieldset">
+            <legend class="sr-only">Writing action</legend>
+            <div id="action-group" class="dock" role="group" aria-label="Writing actions">
+              <span id="action-indicator" class="dock-indicator" aria-hidden="true"></span>
+              <button type="button" class="action-btn" data-action="grammar" aria-pressed="true">Grammar</button>
+              <button type="button" class="action-btn" data-action="rewrite" aria-pressed="false">Rewrite</button>
+              <button type="button" class="action-btn" data-action="tone" aria-pressed="false">Tone</button>
+              <button type="button" class="action-btn" data-action="shorten" aria-pressed="false">Shorten</button>
+              <button type="button" class="action-btn" data-action="expand" aria-pressed="false">Expand</button>
+            </div>
+          </fieldset>
+
+          <div id="tone-field" class="tone-row" hidden>
+            <label for="tone-select" class="nw-label tone-label">Tone</label>
+            <select id="tone-select" class="select tone-select"></select>
           </div>
-        </fieldset>
+        </section>
 
-        <div id="tone-field" class="field" hidden>
-          <label for="tone-select" class="label">Tone</label>
-          <select id="tone-select" class="select"></select>
+        <div id="loading-panel" class="banner banner-inset loading-banner" role="status" aria-live="polite" hidden>
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Improving text&hellip;</span>
         </div>
 
-        <div class="primary-actions">
-          <button id="submit-btn" type="submit" class="button button-primary">
-            Improve Writing
+        <section id="result-panel" class="section" aria-labelledby="result-heading" hidden>
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="step-dot step-dot-accent" aria-hidden="true">2</span>
+              <label id="result-heading" for="result-text" class="nw-label">Improved</label>
+            </div>
+            <div class="result-actions">
+              <button id="copy-btn" type="button" class="mini-btn">Copy</button>
+              <button id="replace-btn" type="button" class="mini-btn mini-btn-primary">Replace</button>
+            </div>
+          </div>
+
+          <textarea
+            id="result-text"
+            class="textarea improved-box"
+            rows="4"
+            readonly
+            aria-label="Improved text result"
+          ></textarea>
+        </section>
+
+        <div class="action-dock dot-dock">
+          <button id="submit-btn" type="submit" class="button button-primary dock-submit">
+            Improve
           </button>
-          <button id="cancel-btn" type="button" class="button button-secondary" hidden>
+          <button id="cancel-btn" type="button" class="button dock-cancel" hidden>
             Cancel
           </button>
+          <span class="dock-hint" aria-hidden="true">Ctrl+Shift+Y inline</span>
         </div>
       </form>
-
-      <div id="loading-panel" class="loading-panel" role="status" aria-live="polite" hidden>
-        Processing request...
-      </div>
-
-      <section id="result-panel" class="result-panel" aria-labelledby="result-heading" hidden>
-        <div class="label-row">
-          <label id="result-heading" for="result-text" class="label">Improved text</label>
-        </div>
-        <textarea
-          id="result-text"
-          class="textarea textarea-readonly"
-          rows="6"
-          readonly
-          aria-label="Improved text result"
-        ></textarea>
-        <div class="result-actions">
-          <button id="copy-btn" type="button" class="button button-secondary">
-            Copy Result
-          </button>
-          <button id="replace-btn" type="button" class="button button-secondary">
-            Replace Input
-          </button>
-        </div>
-      </section>
-
-      <footer class="footer">
-        <span class="meta">NextLabs · OpenRouter</span>
-      </footer>
     </main>
 
     <script type="module" src="popup.js"></script>

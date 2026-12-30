@@ -371,7 +371,27 @@ function mountPopup() {
   const inputText = document.getElementById('input-text');
   const charCount = document.getElementById('char-count');
   const actionButtons = Array.from(document.querySelectorAll('.action-btn'));
+  const actionIndicator = document.getElementById('action-indicator');
   const toneField = document.getElementById('tone-field');
+  let indicatorInitialized = false;
+
+  function moveActionIndicator(activeBtn, instant = false) {
+    if (!actionIndicator || !activeBtn || activeBtn.offsetWidth <= 0) {
+      return;
+    }
+    const shouldSnap = instant || !indicatorInitialized;
+    if (shouldSnap) {
+      actionIndicator.style.transition = 'none';
+    }
+    actionIndicator.style.width = `${activeBtn.offsetWidth}px`;
+    actionIndicator.style.transform = `translateX(${activeBtn.offsetLeft - 2}px)`;
+    actionIndicator.classList.add('is-ready');
+    if (shouldSnap) {
+      void actionIndicator.offsetWidth;
+      actionIndicator.style.transition = '';
+      indicatorInitialized = true;
+    }
+  }
   const toneSelect = document.getElementById('tone-select');
   const submitBtn = document.getElementById('submit-btn');
   const cancelBtn = document.getElementById('cancel-btn');
@@ -448,10 +468,15 @@ function mountPopup() {
       charCount.className = isOverLimit ? 'counter counter-error' : 'counter';
     },
     setAction(action) {
+      let activeBtn = null;
       for (const btn of actionButtons) {
         const isSelected = btn.dataset.action === action;
         btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        if (isSelected) {
+          activeBtn = btn;
+        }
       }
+      moveActionIndicator(activeBtn, false);
     },
     setToneVisible(visible) {
       if (toneField) {
@@ -540,6 +565,10 @@ function mountPopup() {
   }
 
   controller.init();
+  window.addEventListener('resize', () => {
+    const activeBtn = actionButtons.find((btn) => btn.dataset.action === controller.getState().action);
+    moveActionIndicator(activeBtn, true);
+  });
 }
 
 if (typeof document !== 'undefined') {

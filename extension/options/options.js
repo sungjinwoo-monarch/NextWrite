@@ -36,9 +36,39 @@ const elements = {
   modelStatus: document.getElementById('model-status'),
   modelError: document.getElementById('model-id-error'),
   toneSelect: document.getElementById('default-tone-select'),
+  tonePills: document.getElementById('tone-pills'),
   toneError: document.getElementById('default-tone-error'),
   saveBtn: document.getElementById('save-btn'),
 };
+
+let tonePillButtons = [];
+
+function syncTonePills(selectedValue) {
+  for (const btn of tonePillButtons) {
+    btn.setAttribute('aria-pressed', btn.dataset.tone === selectedValue ? 'true' : 'false');
+  }
+}
+
+let navIndicatorInitialized = false;
+
+function updateNavIndicator(activeLink, instant = false) {
+  const indicator = document.getElementById('nav-indicator');
+  if (!indicator || !activeLink || activeLink.offsetWidth === 0) {
+    return;
+  }
+  const shouldSnap = instant || !navIndicatorInitialized;
+  if (shouldSnap) {
+    indicator.style.transition = 'none';
+  }
+  indicator.style.width = `${activeLink.offsetWidth}px`;
+  indicator.style.transform = `translateX(${activeLink.offsetLeft - 3}px)`;
+  indicator.classList.add('is-ready');
+  if (shouldSnap) {
+    void indicator.offsetWidth;
+    indicator.style.transition = '';
+    navIndicatorInitialized = true;
+  }
+}
 
 let hasStoredApiKey = false;
 let isBusy = false;
@@ -156,6 +186,28 @@ function populateToneOptions() {
     fragment.appendChild(option);
   }
   elements.toneSelect.appendChild(fragment);
+
+  if (elements.tonePills) {
+    const pillFragment = document.createDocumentFragment();
+    tonePillButtons = [];
+    for (const tone of TONE_OPTIONS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tone-pill';
+      btn.dataset.tone = tone.value;
+      btn.textContent = tone.label;
+      btn.setAttribute('aria-pressed', 'false');
+      btn.addEventListener('click', () => {
+        elements.toneSelect.value = tone.value;
+        syncTonePills(tone.value);
+        setFieldError(elements.toneSelect, elements.toneError);
+      });
+      tonePillButtons.push(btn);
+      pillFragment.appendChild(btn);
+    }
+    elements.tonePills.appendChild(pillFragment);
+    elements.toneSelect.classList.add('is-enhanced');
+  }
 }
 
 async function loadSettings() {
@@ -171,6 +223,7 @@ async function loadSettings() {
     updateModelStatusUI(settings.modelId);
 
     elements.toneSelect.value = toneCheck.ok ? toneCheck.value : DEFAULT_TONE;
+    syncTonePills(elements.toneSelect.value);
   } catch {
     showBanner('error', 'Failed to load settings from local storage.');
   }
@@ -220,6 +273,7 @@ async function handleSave(event) {
     updateModelStatusUI(savedModel);
 
     elements.toneSelect.value = validation.updates.defaultTone ?? DEFAULT_TONE;
+    syncTonePills(elements.toneSelect.value);
 
     if (apiKeyUpdated) {
       showBanner('success', 'Settings saved to local storage. API key updated and cleared from input.');
@@ -281,12 +335,48 @@ function bindEvents() {
     setFieldError(elements.modelInput, elements.modelError);
   });
   elements.toneSelect.addEventListener('change', () => {
+    syncTonePills(elements.toneSelect.value);
     setFieldError(elements.toneSelect, elements.toneError);
   });
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !elements.clearConfirm.hidden) {
       closeClearConfirmation(true);
+    }
+  });
+
+  // Sync active state and sliding pill indicator on top navigation links.
+  const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+  const initialActive = navLinks.find((item) => item.classList.contains('nav-link-active')) || navLinks[0];
+  if (initialActive) {
+    requestAnimationFrame(() => updateNavIndicator(initialActive, true));
+    window.addEventListener('load', () => {
+      const current = navLinks.find((item) => item.classList.contains('nav-link-active')) || navLinks[0];
+      if (current) {
+        updateNavIndicator(current, true);
+      }
+    }, { once: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        const current = navLinks.find((item) => item.classList.contains('nav-link-active')) || navLinks[0];
+        if (current) {
+          updateNavIndicator(current, true);
+        }
+      });
+    }
+  }
+  for (const link of navLinks) {
+    link.addEventListener('click', () => {
+      for (const item of navLinks) {
+        item.classList.toggle('nav-link-active', item === link);
+      }
+      updateNavIndicator(link, false);
+    });
+  }
+  window.addEventListener('resize', () => {
+    const current = navLinks.find((item) => item.classList.contains('nav-link-active')) || navLinks[0];
+    if (current) {
+      updateNavIndicator(current, true);
     }
   });
 

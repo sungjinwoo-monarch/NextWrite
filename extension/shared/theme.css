@@ -1,36 +1,106 @@
-/* NextWrite dark-first design tokens. No gradients, no decorative animations. */
+/* NextWrite Design System — Anchored to the approved inline assistant baseline.
+ *
+ * Source of truth: extension/content/overlay.js
+ * Visual grammar:
+ * - #13151d window surface with 1px rgba(255,255,255,0.14) hairline and inset top sheen
+ * - #0b101c compact header bar with subtle left-biased electric-blue radial glow
+ * - #0d0f15 dot-grid bottom action dock (12px radial grid)
+ * - Geometric "N" brand badge + NextWrite wordmark + blue-tinted mono pill badge
+ * - Numbered circular step dots (1 muted / 2 #0757f8 accent) + uppercase mono labels
+ * - Left-accent text blocks (muted 2px rule vs. #1a6bff 2px elevated #1b1d26 block)
+ * - Pure sans + mono typography (zero external CDNs, zero italic serif hero bloat)
+ * - Tactile #1a6bff -> #0549d6 primary buttons and #20222b secondary buttons (8px radius)
+ */
 
 :root {
   color-scheme: dark;
 
-  --nw-bg: #0f0f11;
-  --nw-surface: #18181b;
-  --nw-surface-muted: #1f1f24;
-  --nw-border: #2a2a30;
-  --nw-border-strong: #3f3f46;
+  /* Core surfaces (exact overlay.js values) */
+  --nw-page-bg: #0b0d12;
+  --nw-bg: #13151d;
+  --nw-bg-header: #0b101c;
+  --nw-bg-dock: #0d0f15;
+  --nw-surface: #1b1d26;
+  --nw-surface-btn: #20222b;
+  --nw-surface-btn-hover: #292c37;
+  --nw-surface-inset: #0e1017;
+  --nw-surface-badge: #1c1f29;
 
-  --nw-text: #f4f4f5;
-  --nw-text-muted: #a1a1aa;
-  --nw-accent: #e4e4e7;
-  --nw-focus-ring: #71717a;
+  /* Borders & hairlines */
+  --nw-border-hairline: rgba(255, 255, 255, 0.08);
+  --nw-border-subtle: rgba(255, 255, 255, 0.09);
+  --nw-border: rgba(255, 255, 255, 0.11);
+  --nw-border-panel: rgba(255, 255, 255, 0.14);
+  --nw-border-strong: rgba(255, 255, 255, 0.2);
 
-  --nw-success-bg: #132218;
-  --nw-success-border: #254d33;
-  --nw-success-text: #a7f3c1;
+  /* Text hierarchy */
+  --nw-text: #f5f6f9;
+  --nw-text-bright: #f6f7fa;
+  --nw-text-secondary: #e4e6ed;
+  --nw-text-body: #c5c8d4;
+  --nw-text-subtle: #9ba0b2;
+  --nw-text-muted: #8a90a2;
 
-  --nw-danger-bg: #261416;
-  --nw-danger-border: #5c262c;
-  --nw-danger-text: #fca5a5;
+  /* Electric-blue primary accent (exact overlay.js values) */
+  --nw-accent: #0757f8;
+  --nw-accent-rule: #1a6bff;
+  --nw-accent-top: #1a6bff;
+  --nw-accent-bottom: #0549d6;
+  --nw-accent-hover-top: #2f79ff;
+  --nw-accent-hover-bottom: #0e58eb;
+  --nw-accent-ring: rgba(28, 108, 255, 0.85);
+  --nw-accent-ring-hover: #4285ff;
+  --nw-accent-glow: rgba(7, 87, 248, 0.18);
+  --nw-accent-badge-bg: rgba(7, 87, 248, 0.12);
+  --nw-accent-badge-border: rgba(59, 130, 246, 0.3);
+  --nw-accent-badge-text: #b7d1ff;
+  --nw-accent-text: #ffffff;
+  --nw-focus-ring: #3b82f6;
 
-  --nw-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Semantic feedback (exact overlay.js values) */
+  --nw-success-bg: #152319;
+  --nw-success-border: #2c5238;
+  --nw-success-text: #8ee5a8;
+
+  --nw-warning-bg: #221b11;
+  --nw-warning-border: #594321;
+  --nw-warning-text: #f8d273;
+
+  --nw-danger-bg: #251417;
+  --nw-danger-border: #5d2832;
+  --nw-danger-text: #f8a8b2;
+
+  /* Typography (local system stacks only) */
+  --nw-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --nw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --nw-radius: 6px;
-  --nw-space-1: 4px;
-  --nw-space-2: 8px;
-  --nw-space-3: 12px;
-  --nw-space-4: 16px;
-  --nw-space-5: 20px;
+  /* Radii */
+  --nw-radius-badge: 5px;
+  --nw-radius-sm: 6px;
+  --nw-radius-md: 8px;
+  --nw-radius-lg: 14px;
+  --nw-radius-pill: 9999px;
+
+  /* Depth */
+  --nw-shadow-panel:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 22px 52px rgba(0, 0, 0, 0.65),
+    0 4px 12px rgba(0, 0, 0, 0.4);
+  --nw-shadow-btn: 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  --nw-shadow-btn-primary:
+    0 1px 0 rgba(255, 255, 255, 0.28) inset,
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 0 0 1px var(--nw-accent-ring);
+  --nw-shadow-btn-primary-hover:
+    0 1px 0 rgba(255, 255, 255, 0.34) inset,
+    0 3px 10px rgba(7, 87, 248, 0.32),
+    0 0 0 1px var(--nw-accent-ring-hover);
+
+  /* Motion */
+  --nw-ease-settle: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --nw-ease-local: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nw-dur-fast: 140ms;
+  --nw-dur-slide: 220ms;
 }
 
 *,
@@ -39,11 +109,428 @@
   box-sizing: border-box;
 }
 
+html {
+  background-color: var(--nw-page-bg);
+}
+
 body {
   margin: 0;
-  background-color: var(--nw-bg);
+  background-color: var(--nw-page-bg);
   color: var(--nw-text);
   font-family: var(--nw-font-sans);
   font-size: 13px;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Thin dark scrollbars (exact overlay.js treatment) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-radius: var(--nw-radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+/* Shared inline-baseline header strip */
+.nw-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background-color: var(--nw-bg-header);
+  background-image: radial-gradient(ellipse 90% 130% at 18% 0%, rgba(23, 96, 245, 0.19), transparent 72%);
+  border-bottom: 1px solid var(--nw-border-hairline);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--nw-radius-badge);
+  background-color: var(--nw-surface-badge);
+  border: 1px solid var(--nw-border-panel);
+  color: var(--nw-text-bright);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--nw-text);
+  white-space: nowrap;
+}
+
+/* Blue-tinted mono pill badge (exact overlay.js .badge) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--nw-accent-badge-border);
+  border-radius: var(--nw-radius-pill);
+  background-color: var(--nw-accent-badge-bg);
+  color: var(--nw-accent-badge-text);
+  font-family: var(--nw-font-mono);
+  font-size: 10.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.badge-muted {
+  border-color: var(--nw-border-subtle);
+  background-color: rgba(255, 255, 255, 0.04);
+  color: var(--nw-text-muted);
+}
+
+/* Compact header pill button (exact overlay.js .close-btn grammar) */
+.header-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--nw-border-subtle);
+  border-radius: var(--nw-radius-pill);
+  background-color: rgba(255, 255, 255, 0.04);
+  color: #8b90a0;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--nw-dur-fast) var(--nw-ease-local),
+    border-color var(--nw-dur-fast) var(--nw-ease-local),
+    color var(--nw-dur-fast) var(--nw-ease-local);
+}
+
+.header-pill-btn:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--nw-border-strong);
+  color: var(--nw-text);
+}
+
+.header-pill-btn:focus-visible {
+  outline: 2px solid var(--nw-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Numbered circular step dots + uppercase mono labels (exact overlay.js) */
+.step-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--nw-radius-pill);
+  background-color: rgba(255, 255, 255, 0.09);
+  color: var(--nw-text-body);
+  font-family: var(--nw-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.step-dot-accent {
+  background-color: var(--nw-accent);
+  color: #ffffff;
+}
+
+.nw-label {
+  font-family: var(--nw-font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--nw-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+}
+
+/* Dot-grid bottom action dock (exact overlay.js .actions surface) */
+.dot-dock {
+  background-color: var(--nw-bg-dock);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 12px 12px;
+  border-top: 1px solid var(--nw-border-hairline);
+}
+
+/* Buttons (exact overlay.js .btn / .btn-primary) */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--nw-border);
+  border-radius: var(--nw-radius-md);
+  background-color: var(--nw-surface-btn);
+  color: var(--nw-text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: var(--nw-shadow-btn);
+  transition:
+    background-color var(--nw-dur-fast) var(--nw-ease-local),
+    border-color var(--nw-dur-fast) var(--nw-ease-local),
+    box-shadow var(--nw-dur-fast) var(--nw-ease-local),
+    color var(--nw-dur-fast) var(--nw-ease-local),
+    opacity var(--nw-dur-fast) var(--nw-ease-local);
+}
+
+.button:hover:not(:disabled) {
+  background-color: var(--nw-surface-btn-hover);
+  border-color: var(--nw-border-strong);
+  color: #ffffff;
+}
+
+.button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--nw-focus-ring);
+  outline-offset: 2px;
+}
+
+.button-secondary {
+  background-color: var(--nw-surface-btn);
+  border-color: var(--nw-border);
+  color: var(--nw-text-secondary);
+}
+
+.button-primary {
+  border: none;
+  background: linear-gradient(180deg, var(--nw-accent-top) 0%, var(--nw-accent-bottom) 100%);
+  color: var(--nw-accent-text);
+  font-weight: 600;
+  box-shadow: var(--nw-shadow-btn-primary);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--nw-accent-hover-top) 0%, var(--nw-accent-hover-bottom) 100%);
+  box-shadow: var(--nw-shadow-btn-primary-hover);
+  color: #ffffff;
+}
+
+.button-danger-solid {
+  background-color: #9e1f2b;
+  border-color: #bd2836;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16) inset;
+}
+
+.button-danger-solid:hover:not(:disabled) {
+  background-color: #b82533;
+  border-color: #d43747;
+  color: #ffffff;
+}
+
+.icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+/* Shared inputs & selects */
+.input,
+.select {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--nw-border);
+  border-radius: var(--nw-radius-md);
+  background-color: var(--nw-surface-inset);
+  color: var(--nw-text);
+  font-family: var(--nw-font-sans);
+  font-size: 12.5px;
+  line-height: 1.45;
+  transition:
+    border-color var(--nw-dur-fast) var(--nw-ease-local),
+    box-shadow var(--nw-dur-fast) var(--nw-ease-local);
+}
+
+.input-mono {
+  font-family: var(--nw-font-mono);
+  font-size: 12px;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--nw-text-muted);
+  opacity: 0.72;
+}
+
+.input:focus-visible,
+.select:focus-visible {
+  outline: none;
+  border-color: var(--nw-focus-ring);
+  box-shadow: 0 0 0 2px var(--nw-accent-glow);
+}
+
+.input[aria-invalid="true"],
+.select[aria-invalid="true"],
+.textarea[aria-invalid="true"] {
+  border-color: var(--nw-danger-border);
+  box-shadow: 0 0 0 2px rgba(248, 168, 178, 0.12);
+}
+
+.select {
+  appearance: none;
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a90a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  cursor: pointer;
+}
+
+.input:disabled,
+.select:disabled,
+.textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Status, error, success, and amber warning banners (exact overlay.js values) */
+.banner {
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--nw-radius-md);
+  background-color: var(--nw-surface);
+  color: #c2c5d0;
+  font-size: 12px;
+  line-height: 1.45;
+  word-break: break-word;
+  animation: nw-reveal var(--nw-dur-slide) var(--nw-ease-settle) both;
+}
+
+.banner-success {
+  border-color: var(--nw-success-border);
+  background-color: var(--nw-success-bg);
+  color: var(--nw-success-text);
+}
+
+.banner-error {
+  border-color: var(--nw-danger-border);
+  background-color: var(--nw-danger-bg);
+  color: var(--nw-danger-text);
+}
+
+.banner-warning {
+  border-color: var(--nw-warning-border);
+  background-color: var(--nw-warning-bg);
+  color: var(--nw-warning-text);
+  font-size: 11.5px;
+}
+
+/* Inline status pills */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border: 1px solid var(--nw-border-subtle);
+  border-radius: var(--nw-radius-pill);
+  background-color: rgba(255, 255, 255, 0.04);
+  color: var(--nw-text-muted);
+  font-family: var(--nw-font-mono);
+  font-size: 10px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.status-pill::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: var(--nw-radius-pill);
+  background-color: var(--nw-text-muted);
+  opacity: 0.7;
+}
+
+.status-pill-active {
+  border-color: var(--nw-success-border);
+  background-color: var(--nw-success-bg);
+  color: var(--nw-success-text);
+}
+
+.status-pill-active::before {
+  background-color: var(--nw-success-text);
+  opacity: 1;
+}
+
+/* Motion keyframes */
+@keyframes nw-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--nw-radius-pill);
+  background-color: var(--nw-accent-rule);
+  flex-shrink: 0;
+  animation: nw-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes nw-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+[hidden] {
+  display: none !important;
 }

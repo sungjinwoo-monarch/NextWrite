@@ -8,158 +8,195 @@
     <link rel="stylesheet" href="options.css" />
   </head>
   <body>
-    <main class="container">
-      <header class="page-header">
-        <div>
-          <h1 class="title">NextWrite Settings</h1>
-          <p class="subtitle">Configure your local credentials, model, and default writing tone.</p>
-        </div>
-        <span id="version" class="badge"></span>
-      </header>
-
-      <div id="status-banner" class="banner" role="status" aria-live="polite" hidden></div>
-
-      <form id="settings-form" class="form" novalidate>
-        <section class="card" aria-labelledby="api-key-heading">
-          <div class="card-header">
-            <h2 id="api-key-heading" class="card-title">OpenRouter API Key</h2>
-            <span id="api-key-status" class="status-pill">Not configured</span>
+    <main class="settings-shell">
+      <div class="settings-window">
+        <header class="nw-header settings-header">
+          <div class="brand">
+            <span class="brand-badge" aria-hidden="true">N</span>
+            <h1 class="brand-name">NextWrite</h1>
+            <span class="badge">Settings</span>
           </div>
 
-          <div class="field">
-            <label for="api-key-input" class="label">API key</label>
-            <div class="input-group">
-              <input
-                id="api-key-input"
-                name="apiKey"
-                type="password"
-                class="input input-mono"
-                autocomplete="off"
-                autocapitalize="off"
-                spellcheck="false"
-                placeholder="Enter your OpenRouter API key"
-                aria-describedby="api-key-help api-key-error"
-              />
-              <button
-                id="toggle-key-visibility"
-                type="button"
-                class="button button-secondary"
-                aria-label="Show API key"
-                aria-controls="api-key-input"
-                aria-pressed="false"
-              >
-                Show
-              </button>
+          <div class="header-right">
+            <nav class="topnav" aria-label="Settings sections">
+              <span id="nav-indicator" class="nav-indicator" aria-hidden="true"></span>
+              <a href="#api-key-section" class="nav-link nav-link-active">API Key</a>
+              <a href="#model-section" class="nav-link">Model</a>
+              <a href="#privacy-section" class="nav-link">Privacy</a>
+            </nav>
+            <span id="version" class="badge badge-muted"></span>
+          </div>
+        </header>
+
+        <div id="status-banner" class="banner banner-inset" role="status" aria-live="polite" hidden></div>
+
+        <form id="settings-form" class="settings-form" novalidate>
+          <!-- Step 1: API Key -->
+          <section id="api-key-section" class="section" aria-labelledby="api-key-heading">
+            <div class="section-head">
+              <div class="section-title-group">
+                <span class="step-dot" aria-hidden="true">1</span>
+                <h2 id="api-key-heading" class="nw-label">OpenRouter API Key</h2>
+              </div>
+              <span id="api-key-status" class="status-pill">Not configured</span>
             </div>
-            <p id="api-key-help" class="help-text">
-              Stored keys are never pre-filled into this field. Leave blank to keep
-              an existing key, or enter a new key to replace it.
-            </p>
-            <p id="api-key-error" class="error-text" role="alert" hidden></p>
-          </div>
 
-          <div class="card-actions">
-            <button
-              id="clear-key-btn"
-              type="button"
-              class="button button-danger"
-              disabled
-            >
-              Clear API Key
+            <p class="section-desc">
+              Used only by the background service worker to authenticate requests to OpenRouter. Never exposed to webpages or pre-filled into the input.
+            </p>
+
+            <div class="field-group">
+              <label for="api-key-input" class="field-label">API key</label>
+              <div class="key-row">
+                <div class="compound-input">
+                  <input
+                    id="api-key-input"
+                    name="apiKey"
+                    type="password"
+                    class="input-bare input-mono"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    placeholder="Enter your OpenRouter API key"
+                    aria-describedby="api-key-help api-key-error"
+                  />
+                  <button
+                    id="toggle-key-visibility"
+                    type="button"
+                    class="input-action"
+                    aria-label="Show API key"
+                    aria-controls="api-key-input"
+                    aria-pressed="false"
+                  >
+                    Show
+                  </button>
+                </div>
+                <button
+                  id="clear-key-btn"
+                  type="button"
+                  class="button btn-danger-outline"
+                  disabled
+                >
+                  Clear key
+                </button>
+              </div>
+              <p id="api-key-help" class="help-text">
+                Leave blank to keep your existing key, or enter a new key to replace it.
+              </p>
+              <p id="api-key-error" class="error-text" role="alert" hidden></p>
+
+              <div
+                id="clear-confirm"
+                class="confirm-box"
+                role="region"
+                aria-labelledby="clear-confirm-text"
+                hidden
+              >
+                <p id="clear-confirm-text" class="confirm-text">
+                  Remove the saved API key from this device? Your model ID and default tone will remain intact.
+                </p>
+                <div class="confirm-actions">
+                  <button id="cancel-clear-btn" type="button" class="button">
+                    Cancel
+                  </button>
+                  <button id="confirm-clear-btn" type="button" class="button button-danger-solid">
+                    Confirm Clear
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Step 2: Model & Default Tone -->
+          <section id="model-section" class="section section-divided" aria-labelledby="model-heading">
+            <div class="section-head">
+              <div class="section-title-group">
+                <span class="step-dot step-dot-accent" aria-hidden="true">2</span>
+                <h2 id="model-heading" class="nw-label">Model &amp; Default Tone</h2>
+              </div>
+              <span id="model-status" class="status-pill">Not set</span>
+            </div>
+
+            <div class="field-stack">
+              <div class="field-group">
+                <label for="model-id-input" class="field-label">Custom OpenRouter model ID</label>
+                <input
+                  id="model-id-input"
+                  name="modelId"
+                  type="text"
+                  class="input input-mono"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  placeholder="provider/model-name"
+                  aria-describedby="model-id-help model-id-error"
+                />
+                <p id="model-id-help" class="help-text">
+                  No free model is hardcoded. Leave empty to indicate no model is configured yet.
+                </p>
+                <p id="model-id-error" class="error-text" role="alert" hidden></p>
+              </div>
+
+              <div class="field-group">
+                <label for="default-tone-select" class="field-label">Default tone</label>
+                <div id="tone-pills" class="tone-pills" role="group" aria-label="Default tone presets"></div>
+                <select
+                  id="default-tone-select"
+                  name="defaultTone"
+                  class="select tone-select-fallback"
+                  aria-describedby="default-tone-help default-tone-error"
+                ></select>
+                <p id="default-tone-help" class="help-text">
+                  Initial tone preset selected in the popup and inline assistant.
+                </p>
+                <p id="default-tone-error" class="error-text" role="alert" hidden></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Step 3: Privacy & Local Storage -->
+          <section id="privacy-section" class="section section-divided" aria-labelledby="storage-note-heading">
+            <div class="section-head">
+              <div class="section-title-group">
+                <span class="step-dot" aria-hidden="true">3</span>
+                <h2 id="storage-note-heading" class="nw-label">Privacy &amp; Local Storage</h2>
+              </div>
+              <span class="badge badge-muted">Local only</span>
+            </div>
+
+            <p class="banner banner-warning warning-note">
+              <strong>Storage notice:</strong> <code>chrome.storage.local</code> is not encrypted against local malware or another person with access to your unlocked OS profile.
+            </p>
+
+            <dl class="spec-list">
+              <div class="spec-row">
+                <dt>Credentials</dt>
+                <dd>Stored locally in <code>chrome.storage.local</code> (never synced)</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Page access</dt>
+                <dd>On-demand via <code>activeTab</code> (no broad host permissions)</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Telemetry</dt>
+                <dd>None — prompts go to OpenRouter only when you trigger an action</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Replacement</dt>
+                <dd>Requires explicit Accept click; sensitive and ignored fields are skipped</dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- Dot-grid bottom action dock (exact overlay.js footer grammar) -->
+          <div class="action-dock dot-dock">
+            <span class="dock-note">Stored locally in <code>chrome.storage.local</code></span>
+            <button id="save-btn" type="submit" class="button button-primary dock-save">
+              Save Settings
             </button>
           </div>
-
-          <div
-            id="clear-confirm"
-            class="confirm-box"
-            role="region"
-            aria-labelledby="clear-confirm-text"
-            hidden
-          >
-            <p id="clear-confirm-text" class="confirm-text">
-              Remove the saved OpenRouter API key from this device? Your model ID
-              and default tone will be kept.
-            </p>
-            <div class="confirm-actions">
-              <button id="cancel-clear-btn" type="button" class="button button-secondary">
-                Cancel
-              </button>
-              <button id="confirm-clear-btn" type="button" class="button button-danger-solid">
-                Confirm Clear
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <section class="card" aria-labelledby="model-heading">
-          <div class="card-header">
-            <h2 id="model-heading" class="card-title">Model &amp; Tone</h2>
-            <span id="model-status" class="status-pill">Not set</span>
-          </div>
-
-          <div class="field">
-            <label for="model-id-input" class="label">Custom OpenRouter model ID</label>
-            <input
-              id="model-id-input"
-              name="modelId"
-              type="text"
-              class="input input-mono"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck="false"
-              placeholder="provider/model-name"
-              aria-describedby="model-id-help model-id-error"
-            />
-            <p id="model-id-help" class="help-text">
-              Optional for now. Leave empty to indicate no model is configured yet.
-              NextWrite does not hardcode or depend on any free model.
-            </p>
-            <p id="model-id-error" class="error-text" role="alert" hidden></p>
-          </div>
-
-          <div class="field">
-            <label for="default-tone-select" class="label">Default tone</label>
-            <select
-              id="default-tone-select"
-              name="defaultTone"
-              class="select"
-              aria-describedby="default-tone-help default-tone-error"
-            ></select>
-            <p id="default-tone-help" class="help-text">
-              Used as the initial selection for tone adjustment actions.
-            </p>
-            <p id="default-tone-error" class="error-text" role="alert" hidden></p>
-          </div>
-        </section>
-
-        <div class="form-footer">
-          <button id="save-btn" type="submit" class="button button-primary">
-            Save Settings
-          </button>
-        </div>
-      </form>
-
-      <section class="card privacy-card" aria-labelledby="storage-note-heading">
-        <h2 id="storage-note-heading" class="card-title">Storage &amp; Privacy</h2>
-        <ul class="notes-list">
-          <li>
-            Settings are saved in <code>chrome.storage.local</code> on this device
-            only. NextWrite never uses <code>chrome.storage.sync</code>.
-          </li>
-          <li>
-            Chrome local storage is <strong>not encrypted</strong> against local
-            malware or another user with access to your unlocked OS profile.
-          </li>
-          <li>
-            Requests are sent to OpenRouter only when you explicitly invoke a
-            writing action from the popup, context menu, or keyboard shortcut.
-          </li>
-          <li>
-            Prompts flow from your browser to OpenRouter and then to your
-            selected downstream model provider.
-          </li>
-        </ul>
-      </section>
+        </form>
+      </div>
     </main>
 
     <script type="module" src="options.js"></script>
