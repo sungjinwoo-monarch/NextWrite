@@ -29,14 +29,17 @@ Bring your own OpenRouter API key and choose your preferred AI model. No telemet
 
 ## 🖼️ Product Preview
 
-Screenshots have not been added yet. Capture real screenshots of the running extension and place them inside [`docs/screenshots/`](docs/screenshots/README.md) before linking them here.
+| Popup Editor | Popup Loading & Warning State |
+| --- | --- |
+| ![NextWrite popup editor](docs/screenshots/popup.png) | ![NextWrite popup loading and warning state](docs/screenshots/popup-loading.png) |
+| Numbered `Draft` and `Improved` panels, action dock, `Tone` selector, **Copy** / **Replace**, and **Improve** action bar. | Missing-key warning banner with **Configure** shortcut, in-flight loading state, and **Cancel** control. |
 
-| View | Expected File | Status |
-| --- | --- | --- |
-| **Toolbar Popup Editor** | `docs/screenshots/popup.png` | Not captured yet |
-| **Settings Page** | `docs/screenshots/options.png` | Not captured yet |
-| **Inline Preview Overlay** | `docs/screenshots/inline-preview.png` | Not captured yet |
-| **Context Menu** | `docs/screenshots/context-menu.png` | Not captured yet |
+| Settings Page | Inline Writing Assistant |
+| --- | --- |
+| ![NextWrite settings page](docs/screenshots/settings.png) | ![NextWrite inline writing assistant](docs/screenshots/inline-preview.png) |
+| Masked local API key controls, custom OpenRouter model ID, default tone presets, and explicit storage disclosure. | Closed Shadow DOM preview comparing `Original` vs. `Improved` text with **Accept**, **Copy**, **Retry**, and **Discard**. |
+
+*Screenshots show synthetic sample text with no real credentials. See [`docs/screenshots/README.md`](docs/screenshots/README.md) for capture dimensions and refresh steps.*
 
 ---
 
@@ -103,7 +106,7 @@ flowchart LR
 | --- | --- |
 | **Chrome Extension Manifest V3** | Runtime architecture using a module service worker and least-privilege permissions (`storage`, `activeTab`, `scripting`, `contextMenus`). |
 | **HTML** | Semantic, accessible popup, options and local QA fixture markup. |
-| **CSS** | Dark-first flat styling with shared design tokens (`extension/shared/theme.css`). |
+| **CSS** | Unified dark design system anchored to the inline assistant (`extension/shared/theme.css`): navy-tinted headers, hairline borders, dot-grid action docks, numbered step indicators, and system sans/mono typography with zero external font CDNs. |
 | **Vanilla JavaScript** | Zero-build ES modules in extension pages/worker and classic IIFEs for on-demand content scripts. |
 | **OpenRouter API** | HTTPS chat completions endpoint using your own API key and selected model ID. |
 | **Chrome Storage API** | Device-local persistence via `chrome.storage.local` (never `chrome.storage.sync`). |
@@ -138,7 +141,7 @@ cd NextWrite
 
 ## 📖 Usage Guide
 
-- **Popup Editor:** Click the NextWrite toolbar icon, paste or type up to `6,000` characters, choose an action (and tone when **Tone** is selected), click **Improve Writing**, then use **Copy Result** or **Replace Input**.
+- **Popup Editor:** Click the NextWrite toolbar icon, paste or type up to `6,000` characters, choose an action (and a tone preset when **Tone** is selected), click **Improve**, then use **Copy** or **Replace**. Click **Cancel** anytime while a request is in flight.
 - **Right-click Context Menu:** Select text on an `http://` or `https://` page, right-click → **NextWrite**, and pick **Fix Grammar**, **Rewrite**, **Adjust Tone** (5 presets), **Shorten** or **Expand**.
 - **Keyboard Shortcut:** Select text and press **`Ctrl+Shift+Y`** (`Command+Shift+Y` on macOS). Rebind at `chrome://extensions/shortcuts` if another extension already uses it.
 - **Review & Apply:** Compare **Original** and **Improved** text in the preview overlay. Click **Accept** to replace the selected text, **Copy** to place it on your clipboard without changing the page, **Retry** to regenerate, or **Discard** (`Esc`) to close and cancel active requests.
@@ -177,7 +180,11 @@ NextWrite/
 ├── docs/                           # Architecture and screenshot guide
 │   ├── ARCHITECTURE.md
 │   └── screenshots/
-│       └── README.md
+│       ├── README.md
+│       ├── inline-preview.png
+│       ├── popup-loading.png
+│       ├── popup.png
+│       └── settings.png
 ├── extension/                      # Unpacked Chrome extension root
 │   ├── manifest.json
 │   ├── assets/icons/               # 16, 32, 48 and 128 px PNG icons
@@ -260,10 +267,10 @@ python -m http.server 8080
 
 ### Available in `v0.1.0`
 - Fix Grammar, Rewrite, Adjust Tone (5 presets), Shorten and Expand actions.
-- Popup editor with live character counter, loading/cancel states, Copy and Replace Input.
+- Popup editor with live character counter, missing-key warning, loading/cancel states, **Copy**, and **Replace**.
 - Inline selection assistant via context menu and `Ctrl+Shift+Y` (`Command+Shift+Y`).
 - `<textarea>`, plain text `<input>` and `contenteditable` support with read-only Copy fallback.
-- Local OpenRouter API key, custom model ID and default tone settings.
+- Local OpenRouter API key, custom model ID, and interactive default tone presets with honest local-storage disclosure.
 - Sensitive-field exclusions, stale-selection protection and closed Shadow DOM preview.
 
 ### Possible Future Ideas *(not commitments)*

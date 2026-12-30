@@ -1,14 +1,28 @@
 # Screenshot Assets
 
-Place real screenshots of NextWrite here before embedding them in the root [README.md](../../README.md).
+Genuine screenshots of NextWrite used in the root [README.md](../../README.md).
 
-## Recommended Captures
+All images use sample placeholder text only — never capture a real OpenRouter API key, unmasked secret input, or private webpage content.
 
-| Filename | What to Capture | Tips |
-| --- | --- | --- |
-| `popup.png` | Toolbar popup showing input text, selected action (`Tone` or `Grammar`), and an improved result | Use fake/sample text; crop tightly around the 400 px popup window |
-| `options.png` | Settings page showing `Configured` / `Not configured` pills, model ID placeholder/example, and default tone | **Never** capture a real API key or reveal the input field |
-| `inline-preview.png` | Closed Shadow DOM inline preview hovering near `tests/fixtures/qa-page.html` showing Original vs. Improved text and **Accept / Copy / Retry / Discard** | Capture after running Fix Grammar on a sample textarea |
-| `context-menu.png` *(optional)* | Right-click **NextWrite** menu expanded to show all five actions and the tone submenu | Helps demonstrate the on-demand workflow at a glance |
+## Current Screenshots
 
-Once captured, replace the Product Preview placeholder table in `README.md` with relative image tags (for example: `docs/screenshots/popup.png`).
+| Filename | Demonstrates | Dimensions (2× PNG) | Recommended Capture Size |
+| --- | --- | --- | --- |
+| `popup.png` | Toolbar popup editor showing Draft input, `Tone` action dock, `Professional` selector, numbered `2 Improved` diff panel with **Copy** / **Replace**, and balanced **Improve** bottom dock | `808×920` | `404×460` CSS px at `2×` scale |
+| `popup-loading.png` | Toolbar popup showing the amber missing-API-key configuration notice, live loading banner, disabled **Improve** button, and active **Cancel** button | `808×716` | `404×358` CSS px at `2×` scale |
+| `settings.png` | Settings window with pill section navigation (`API Key`, `Model`, `Privacy`), masked API key controls, custom model ID, interactive default tone presets, unencrypted storage notice, and **Save Settings** dock | `1520×1720` | `760×860` CSS px at `2×` scale |
+| `inline-preview.png` | Closed Shadow DOM inline writing assistant floating over `tests/fixtures/qa-page.html`, comparing `1 Original` vs. `2 Improved` text with **Accept**, **Copy**, **Retry**, and **Discard** controls | `1920×1280` | `960×640` CSS px at `2×` scale |
+
+> The current images were captured at `2×` device scale factor in headless Chrome directly from the extension's HTML, CSS, assets, and `extension/content/overlay.js` using synthetic sample data.
+
+## Refreshing Screenshots After UI Changes
+
+1. Open the updated extension in Chrome (load `extension/` unpacked at `chrome://extensions`), or render the actual extension files against `tests/fixtures/qa-page.html` at `2×` device scale factor.
+2. Wait for transitions and animations to finish so sliding indicators and panels render in their settled state (for example, pass `--virtual-time-budget=3000` if capturing with headless Chrome).
+3. Capture with fake sample text only and keep the API key field empty and masked.
+4. Overwrite the matching file in `docs/screenshots/` using the exact filenames above:
+   - `popup.png`
+   - `popup-loading.png`
+   - `settings.png`
+   - `inline-preview.png`
+5. Verify every image link in the root [README.md](../../README.md) resolves cleanly and review the rendered preview before committing.
