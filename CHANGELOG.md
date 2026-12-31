@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-31
+
+Patch release bundling the unified UI redesign, updated README screenshots, and Chrome Web Store privacy/security documentation updates.
+
+### Changed
+- **Unified Dark UI Redesign:** Redesigned the toolbar popup, settings page, and closed Shadow DOM inline assistant (`extension/shared/theme.css`, `popup.{html,css,js}`, `options.{html,css,js}`, `overlay.js`) with numbered step indicators, navy-tinted header strips, dot-grid action docks, sliding pill indicators, interactive default tone presets, and consistent button/warning hierarchy.
+- **User-Facing Privacy Disclosures:** Added concise OpenRouter and downstream model provider transmission notices inside the popup (`extension/popup/popup.html`) and Settings privacy list (`extension/options/options.html`).
+- **Documentation & Release Prep:**
+  - Updated `README.md` with real product screenshots (`docs/screenshots/`), download/manual-installation instructions, and independent solo-developer positioning.
+  - Updated `PRIVACY.md` and `SECURITY.md` with Chrome Web Store Limited Use details, accurate `X-Title: NextWrite` header disclosure, downstream provider caveats, and `sungjinwoo-monarch/NextWrite` links.
+  - Added `docs/CHROME_WEB_STORE_SUBMISSION.md`.
+- Bumped extension version to `0.1.1` in `extension/manifest.json` and `extension/shared/constants.js`.
+
 ## [0.1.0] - 2026-12-29
 
 First release candidate combining Milestones 1–5.

@@ -12,14 +12,14 @@ NextWrite is an open-source, privacy-first AI writing assistant for Chrome, inde
 
 Bring your own OpenRouter API key and choose your preferred AI model. No telemetry, no unnecessary permissions and no complicated setup.
 
-**Latest release: v0.1.0**
+**Latest release: v0.1.1**
 
-[![Version](https://img.shields.io/badge/version-v0.1.0-18181b?style=flat-square&labelColor=0f0f11)](https://github.com/sungjinwoo-monarch/NextWrite/releases/tag/v0.1.0)
+[![Version](https://img.shields.io/badge/version-v0.1.1-18181b?style=flat-square&labelColor=0f0f11)](https://github.com/sungjinwoo-monarch/NextWrite/releases/tag/v0.1.1)
 [![License: MIT](https://img.shields.io/badge/license-MIT-18181b?style=flat-square&labelColor=0f0f11)](LICENSE)
 [![Chrome Manifest V3](https://img.shields.io/badge/Chrome-Manifest_V3-18181b?style=flat-square&labelColor=0f0f11)](extension/manifest.json)
 [![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla_JS-18181b?style=flat-square&labelColor=0f0f11)](#technology-stack)
 
-[Features](#-features) · [How It Works](#how-it-works) · [Installation](#-installation) · [Usage](#-usage-guide) · [Privacy & Security](#-privacy-and-security) · [Architecture](docs/ARCHITECTURE.md)
+[Features](#-features) · [How It Works](#how-it-works) · [Download](#-download-nextwrite) · [Privacy & Security](#-privacy-and-security) · [Architecture](docs/ARCHITECTURE.md)
 
 </div>
 
@@ -115,7 +115,27 @@ flowchart LR
 
 ---
 
-## 📦 Installation
+## 📥 Download NextWrite
+
+Download the latest packaged extension (`nextwrite-v0.1.1.zip`) from the official GitHub Release:
+
+- **Latest Release:** [NextWrite `v0.1.1` on GitHub Releases](https://github.com/sungjinwoo-monarch/NextWrite/releases/tag/v0.1.1)
+- **Repository:** [sungjinwoo-monarch/NextWrite](https://github.com/sungjinwoo-monarch/NextWrite)
+- **Bug Reports & Support:** [GitHub Issues](https://github.com/sungjinwoo-monarch/NextWrite/issues)
+
+### Manual Installation in Google Chrome
+
+1. Download and extract **`nextwrite-v0.1.1.zip`** from the GitHub Release assets.
+2. Open `chrome://extensions` in Google Chrome.
+3. Enable **Developer mode** (top-right toggle).
+4. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
+5. Open NextWrite **Settings**, enter your own **OpenRouter API key** and preferred **model ID**, and click **Save Settings**.
+
+> **Important:** NextWrite is currently installed manually from GitHub Releases (not yet available on the Chrome Web Store). Manual unpacked installations **do not receive automatic updates** — check the Releases page to download newer versions.
+
+---
+
+## 📦 Installation (From Source)
 
 ### Clone the repository (Windows PowerShell)
 
@@ -248,7 +268,7 @@ Get-ChildItem -Recurse -File -Filter "*.js" | ForEach-Object { node --check $_.F
 node --test tests/unit/*.test.js
 ```
 
-**Recorded `v0.1.0` test result:**
+**Recorded `v0.1.1` test result:**
 - **87** passing tests
 - **26** suites
 - **0** failures
@@ -265,7 +285,7 @@ python -m http.server 8080
 
 ## 🗺️ Roadmap
 
-### Available in `v0.1.0`
+### Available in `v0.1.1`
 - Fix Grammar, Rewrite, Adjust Tone (5 presets), Shorten and Expand actions.
 - Popup editor with live character counter, missing-key warning, loading/cancel states, **Copy**, and **Replace**.
 - Inline selection assistant via context menu and `Ctrl+Shift+Y` (`Command+Shift+Y`).
@@ -300,6 +320,6 @@ Licensed under the [MIT License](LICENSE). Copyright © 2026 — independently d
 
 <div align="center">
 
-[Repository](https://github.com/sungjinwoo-monarch/NextWrite) · [Release `v0.1.0`](https://github.com/sungjinwoo-monarch/NextWrite/releases/tag/v0.1.0) · [Issues](https://github.com/sungjinwoo-monarch/NextWrite/issues) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+[Repository](https://github.com/sungjinwoo-monarch/NextWrite) · [Release `v0.1.1`](https://github.com/sungjinwoo-monarch/NextWrite/releases/tag/v0.1.1) · [Issues](https://github.com/sungjinwoo-monarch/NextWrite/issues) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 </div>

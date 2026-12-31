@@ -1,7 +1,7 @@
 # Privacy Policy — NextWrite
 
 - **Effective date:** 2026-12-31
-- **Applies to:** NextWrite Chrome Extension (`v0.1.0`)
+- **Applies to:** NextWrite Chrome Extension (`v0.1.1`)
 - **Repository:** https://github.com/sungjinwoo-monarch/NextWrite
 
 NextWrite is an independently developed, open-source AI writing assistant for Google Chrome. It is designed with a minimal-data, user-controlled privacy model: there is no developer-operated backend server, no telemetry, and no background collection of your browsing or writing activity.

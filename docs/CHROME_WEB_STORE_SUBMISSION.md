@@ -1,7 +1,7 @@
-# Chrome Web Store Submission Guide — NextWrite `v0.1.0`
+# Chrome Web Store Submission Guide — NextWrite `v0.1.1`
 
-Preparation sheet for submitting **NextWrite `v0.1.0`** to the Chrome Web Store Developer Dashboard.
-Every declaration below reflects the verified implementation in `extension/` as of `v0.1.0`.
+Preparation sheet for submitting **NextWrite `v0.1.1`** to the Chrome Web Store Developer Dashboard.
+Every declaration below reflects the verified implementation in `extension/` as of `v0.1.1`.
 
 > **Important:** Google reviews each submission independently. This document prepares accurate disclosures—it does **not** guarantee Chrome Web Store approval.
 
@@ -143,7 +143,7 @@ Based on the current implementation, the developer can certify **if accurate to 
 1. **Popup & Settings third-party disclosure:** Should we add a compact one-line notice in `popup.html` (e.g., *"Text is sent to OpenRouter & your chosen model provider."*) and update one sentence in `options.html` Step 3 to mention downstream model providers?
 2. **Public support / contact email:** Chrome Web Store requires a developer contact email in the Developer Dashboard (separate from the repository). Decide which email address to publish.
 3. **GitHub Security Advisories:** Verify that **Private vulnerability reporting** is enabled on `https://github.com/sungjinwoo-monarch/NextWrite/security`.
-4. **Tighter `host_permissions` (optional):** `https://openrouter.ai/api/*` is slightly narrower than `https://openrouter.ai/*`. Keep `https://openrouter.ai/*` for `v0.1.0` unless you also update the manifest test and want a narrower pattern.
+4. **Tighter `host_permissions` (optional):** `https://openrouter.ai/api/*` is slightly narrower than `https://openrouter.ai/*`. Keep `https://openrouter.ai/*` for `v0.1.1` unless you also update the manifest test and want a narrower pattern.
 5. **Promotional assets for the Store Listing:** Chrome Web Store requires:
    - Store icon: `128×128` PNG (available at `extension/assets/icons/icon-128.png`).
    - Screenshots: **1–5** images at `1280×800` or `640×400` PNG/JPEG (24-bit, no alpha). Note: the existing `docs/screenshots/*.png` files are `808×920`, `808×716`, `1520×1720`, and `1920×1280` — they must be **composed or resized onto `1280×800` frames** before uploading to the Chrome Web Store.

@@ -4,7 +4,7 @@
  */
 
 export const APP_NAME = 'NextWrite';
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.1.1';
 
 export const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
