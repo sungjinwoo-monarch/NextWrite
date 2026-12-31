@@ -312,6 +312,13 @@ body {
   cursor: not-allowed;
 }
 
+.privacy-note {
+  margin: 10px 12px 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--nw-text-muted);
+}
+
 /* Bottom dot-grid action dock (exact overlay.js .actions footer) */
 .action-dock {
   margin-top: 12px;
